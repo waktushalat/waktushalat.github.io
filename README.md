@@ -36,6 +36,10 @@ npm run android
 
 Local Notifications dijadwalkan oleh plugin native dan menyimpan beberapa hari ke depan. Jangan mengandalkan JavaScript yang berjalan di background untuk alarm.
 
+Pengingat Android dijadwalkan native untuk 30 hari, diperbarui oleh WorkManager,
+dan dipulihkan setelah reboot. Pengguna dapat memilih waktu sholat aktif,
+pengingat sebelum waktu, alarm tepat, serta pengaturan baterai.
+
 Sebelum rilis, tes notifikasi dan suara adzan pada beberapa HP Android asli. Widget layar utama sudah tersedia sebagai implementasi native dan perlu diuji pada beberapa ukuran launcher.
 
 ## Widget Android

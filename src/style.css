@@ -96,6 +96,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .setting-row label{font-size:13px;font-weight:700}.setting-row select{min-width:170px}
 .setting-actions p{margin-bottom:0}
+.prayer-toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.prayer-toggles label{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;font-size:12px}
+.prayer-toggles input{accent-color:var(--primary)}
 .countdown-panel{
   position:relative;overflow:hidden;padding:28px;margin-bottom:18px;color:#fff;
   background:radial-gradient(120% 120% at 100% 0%,rgba(255,176,130,.55),transparent 55%),var(--hero);

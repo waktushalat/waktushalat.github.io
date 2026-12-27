@@ -5,9 +5,10 @@ const vm = require('node:vm');
 
 test('menggunakan Capacitor registerPlugin pada Android', async () => {
   let registeredName;
+  const registeredNames = [];
   let exactSettingsOpened = false;
   let cancelled = false;
-  const notificationProxy = {
+  const localProxy = {
     requestPermissions: async () => ({ display: 'granted' }),
     checkPermissions: async () => ({ display: 'granted' }),
     checkExactNotificationSetting: async () => ({ exact_alarm: 'granted' }),
@@ -20,6 +21,16 @@ test('menggunakan Capacitor registerPlugin pada Android', async () => {
     },
     schedule: async () => {}
   };
+  const nativeProxy = {
+    schedule: async options => {
+    assert.deepEqual(options.enabled, ['Subuh', 'Dzuhur']);
+    assert.equal(options.beforeMinutes, 10);
+    return { count: 60, exact: true };
+    },
+    status: async () => ({ exact: 'granted', pending: 60 }),
+    disable: async () => { cancelled = true; },
+    openBatterySettings: async () => {}
+  };
   const context = {
     window: {
       Capacitor: {
@@ -27,7 +38,8 @@ test('menggunakan Capacitor registerPlugin pada Android', async () => {
         isNativePlatform: () => true,
         registerPlugin: name => {
           registeredName = name;
-          return notificationProxy;
+          registeredNames.push(name);
+          return name === 'LocalNotifications' ? localProxy : nativeProxy;
         }
       }
     },
@@ -44,17 +56,20 @@ test('menggunakan Capacitor registerPlugin pada Android', async () => {
       Maghrib: '18:11',
       Isya: '19:27'
     }),
-    { name: 'Jakarta', lat: -6.1753, lon: 106.8271, offset: 7 }
+    { name: 'Jakarta', lat: -6.1753, lon: 106.8271, offset: 7 },
+    false,
+    { enabled: ['Subuh', 'Dzuhur'], beforeMinutes: 10 }
   );
 
-  assert.equal(registeredName, 'LocalNotifications');
+  assert.equal(registeredName, 'PrayerNotifications');
+  assert.ok(registeredNames.includes('LocalNotifications'));
   assert.ok(count.count > 0);
   assert.equal(count.exact, true);
 
   const status = await context.window.waktuSholatNotifications.getStatus();
   assert.equal(status.display, 'granted');
   assert.equal(status.exact, 'granted');
-  assert.equal(status.pending, 0);
+  assert.equal(status.pending, 60);
 
   await context.window.waktuSholatNotifications.openExactSettings();
   await context.window.waktuSholatNotifications.disable();

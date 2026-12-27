@@ -128,7 +128,15 @@ p{color:var(--soft);font-size:.85rem}
 <div class="setting-row"><label for="kota">Kota</label><select id="kota"></select></div>
 <div class="setting-actions"><button id="lokasi" type="button">Gunakan lokasi saya</button><p id="lokasi-status" role="status"></p></div>
 <div class="setting-actions"><button id="notifikasi" type="button">Aktifkan notifikasi</button><p id="notif-status" role="status"></p></div>
-<div class="setting-actions"><button id="buka-alarm" type="button">Pengaturan alarm tepat</button><button id="matikan-notifikasi" type="button">Matikan notifikasi</button><p id="notif-detail" role="status"></p></div>
+<div class="setting-actions"><label>Waktu aktif</label><div class="prayer-toggles">
+<label><input type="checkbox" id="notif-subuh" value="Subuh" checked> Subuh</label>
+<label><input type="checkbox" id="notif-dzuhur" value="Dzuhur" checked> Dzuhur</label>
+<label><input type="checkbox" id="notif-ashar" value="Ashar" checked> Ashar</label>
+<label><input type="checkbox" id="notif-maghrib" value="Maghrib" checked> Maghrib</label>
+<label><input type="checkbox" id="notif-isya" value="Isya" checked> Isya</label>
+</div></div>
+<div class="setting-row"><label for="notif-before">Pengingat sebelum waktu</label><select id="notif-before"><option value="0">Tepat waktu</option><option value="5">5 menit</option><option value="10">10 menit</option><option value="15">15 menit</option></select></div>
+<div class="setting-actions"><button id="buka-alarm" type="button">Pengaturan alarm tepat</button><button id="buka-battery" type="button">Pengaturan baterai</button><button id="matikan-notifikasi" type="button">Matikan notifikasi</button><p id="notif-detail" role="status"></p></div>
 </dialog>
 <section class="countdown-panel">
 <div class="hero-kicker">Waktu sholat berikutnya</div>
@@ -257,8 +265,29 @@ function jadwalUlang(){
   let aktif=false;try{aktif=localStorage.notif==='1'}catch{}
   if(!native||!aktif)return;
   const [lat,lon,,tz]=KOTA[sel.value];
-  window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz},true)
+  window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz},true,notificationOptions())
     .catch(e=>{$('notif-status').textContent=e.message});
+}
+function notificationOptions(){
+  const enabled=['Subuh','Dzuhur','Ashar','Maghrib','Isya'].filter(name=>{
+    const input=$('notif-'+name.toLowerCase());
+    return input?.checked;
+  });
+  return {enabled,beforeMinutes:Number($('notif-before').value)};
+}
+function loadNotificationOptions(){
+  try{
+    const saved=JSON.parse(localStorage.notifOptions||'null');
+    if(saved?.enabled){
+      ['Subuh','Dzuhur','Ashar','Maghrib','Isya'].forEach(name=>{
+        $('notif-'+name.toLowerCase()).checked=saved.enabled.includes(name);
+      });
+    }
+    if(saved?.beforeMinutes!==undefined)$('notif-before').value=String(saved.beforeMinutes);
+  }catch{}
+}
+function saveNotificationOptions(){
+  try{localStorage.notifOptions=JSON.stringify(notificationOptions())}catch{}
 }
 async function refreshNotificationStatus(){
   if(!native)return;
@@ -272,7 +301,7 @@ async function refreshNotificationStatus(){
     detail.textContent=error.message;
   }
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)jadwalUlang()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){jadwalUlang();refreshNotificationStatus()}});
 sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik();jadwalUlang();syncWidgetCity()};
 $('lokasi').onclick=gunakanLokasi;
 $('notifikasi').onclick=async()=>{
@@ -281,7 +310,8 @@ $('notifikasi').onclick=async()=>{
   status.textContent='Menjadwalkan notifikasi...';
   try{localStorage.notif='1'}catch{}
   try{
-    const result=await window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz});
+    saveNotificationOptions();
+    const result=await window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz},false,notificationOptions());
     status.textContent=`${result.count} notifikasi dijadwalkan untuk 30 hari.${result.warning?' Alarm dapat terlambat.':''}`;
     await refreshNotificationStatus();
   }catch(error){
@@ -294,6 +324,11 @@ $('buka-alarm').onclick=async()=>{
     await refreshNotificationStatus();
   }catch(error){$('notif-detail').textContent=error.message}
 };
+$('buka-battery').onclick=async()=>{
+  try{
+    await window.waktuSholatNotifications.openBatterySettings();
+  }catch(error){$('notif-detail').textContent=error.message}
+};
 $('matikan-notifikasi').onclick=async()=>{
   try{
     await window.waktuSholatNotifications.disable();
@@ -302,6 +337,8 @@ $('matikan-notifikasi').onclick=async()=>{
     await refreshNotificationStatus();
   }catch(error){$('notif-detail').textContent=error.message}
 };
+['notif-subuh','notif-dzuhur','notif-ashar','notif-maghrib','notif-isya','notif-before'].forEach(id=>{$(id).onchange=saveNotificationOptions});
+loadNotificationOptions();
 tik();setInterval(tik,1000);jadwalUlang();syncWidgetCity();refreshNotificationStatus();
 if(!native&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>
