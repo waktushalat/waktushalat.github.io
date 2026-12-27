@@ -1,25 +1,17 @@
 (function () {
-  let pluginPromise;
   const plugin = () => {
     const loaded = window.Capacitor?.Plugins?.LocalNotifications;
     if (loaded) return Promise.resolve(loaded);
     if (!window.Capacitor?.isNativePlatform()) {
       return Promise.reject(new Error('Plugin notifikasi hanya tersedia pada build Android.'));
     }
-    if (!pluginPromise) {
-      pluginPromise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = './local-notifications.js';
-        script.onload = () => {
-          const notifications = window.Capacitor?.Plugins?.LocalNotifications;
-          if (notifications) resolve(notifications);
-          else reject(new Error('Plugin notifikasi gagal dimuat.'));
-        };
-        script.onerror = () => reject(new Error('Plugin notifikasi gagal dimuat.'));
-        document.head.appendChild(script);
-      });
+    if (typeof window.Capacitor.registerPlugin === 'function') {
+      const notifications = window.Capacitor.registerPlugin('LocalNotifications');
+      window.Capacitor.Plugins = window.Capacitor.Plugins || {};
+      window.Capacitor.Plugins.LocalNotifications = notifications;
+      return Promise.resolve(notifications);
     }
-    return pluginPromise;
+    return Promise.reject(new Error('Capacitor bridge tidak tersedia.'));
   };
   const prayerNames = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
 
