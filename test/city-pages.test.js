@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { CITIES, generateCityPages } = require('../scripts/generate-city-pages');
+const cityDataSource = fs.readFileSync('src/cities.js', 'utf8');
 
 test('menghasilkan halaman kota dengan SEO dan sitemap', () => {
   const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'waktu-sholat-'));
@@ -37,4 +38,9 @@ test('Jakarta menjadi kota default dan daftar kota mencakup kota utama', () => {
   assert.ok(CITIES.some(city => city.name === 'Surabaya'));
   assert.ok(CITIES.some(city => city.name === 'Denpasar'));
   assert.ok(CITIES.some(city => city.name === 'Sorong'));
+});
+
+test('data kota tidak mendeklarasikan const global yang bentrok', () => {
+  assert.doesNotMatch(cityDataSource, /^(?:const|let|var) KOTA\b/m);
+  assert.match(cityDataSource, /window\.KOTA\s*=\s*CITY_DATA/);
 });

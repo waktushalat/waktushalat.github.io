@@ -1,4 +1,4 @@
-const KOTA = Object.freeze({
+const CITY_DATA = Object.freeze({
   Jakarta: [-6.1753, 106.8271, 'Asia/Jakarta', 7],
   Cilacap: [-7.7279, 109.0090, 'Asia/Jakarta', 7],
   'Banda Aceh': [5.5483, 95.3238, 'Asia/Jakarta', 7],
@@ -27,5 +27,5 @@ const KOTA = Object.freeze({
   Sorong: [-0.8833, 131.25, 'Asia/Jayapura', 9]
 });
 
-if (typeof window !== 'undefined') window.KOTA = KOTA;
-if (typeof module !== 'undefined') module.exports = KOTA;
+if (typeof window !== 'undefined') window.KOTA = CITY_DATA;
+if (typeof module !== 'undefined') module.exports = CITY_DATA;
