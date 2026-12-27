@@ -1,10 +1,83 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jadwal Sholat Jakarta Hari Ini</title>
-<meta name="description" content="Jadwal sholat dan imsakiyah hari ini serta sebulan penuh, dengan hitung mundur ke waktu sholat berikutnya.">
+<title>Jadwal Sholat Indonesia Hari Ini - Waktu Sholat</title>
+<meta name="description" content="Jadwal sholat hari ini dan imsakiyah bulanan untuk Jakarta, Cilacap, Banda Aceh, Makassar, dan Jayapura. Lengkap dengan countdown waktu sholat berikutnya.">
+<meta name="keywords" content="jadwal sholat, waktu sholat, jadwal sholat Indonesia, jadwal sholat Jakarta, imsakiyah, adzan">
+<meta name="author" content="Waktu Sholat">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="googlebot" content="index, follow">
+<meta name="geo.region" content="ID">
+<meta name="geo.placename" content="Indonesia">
+<meta http-equiv="content-language" content="id">
+<link rel="canonical" href="https://waktushalat.github.io/">
+<link rel="alternate" hreflang="id" href="https://waktushalat.github.io/">
+<link rel="alternate" hreflang="x-default" href="https://waktushalat.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Jadwal Sholat Indonesia Hari Ini">
+<meta property="og:description" content="Cek jadwal sholat, imsakiyah, dan countdown waktu sholat berikutnya untuk kota-kota di Indonesia.">
+<meta property="og:url" content="https://waktushalat.github.io/">
+<meta property="og:site_name" content="Waktu Sholat">
+<meta property="og:image" content="https://waktushalat.github.io/icon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Jadwal Sholat Indonesia Hari Ini">
+<meta name="twitter:description" content="Jadwal sholat dan imsakiyah harian serta bulanan untuk kota-kota di Indonesia.">
 <meta name="theme-color" content="#0b6b78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Waktu Sholat",
+      "url": "https://waktushalat.github.io/",
+      "description": "Jadwal sholat dan imsakiyah harian serta bulanan untuk kota-kota di Indonesia.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web, Android",
+      "inLanguage": "id-ID",
+      "areaServed": [
+        {"@type":"Country","name":"Indonesia"},
+        {"@type":"City","name":"Jakarta"},
+        {"@type":"City","name":"Cilacap"},
+        {"@type":"City","name":"Banda Aceh"},
+        {"@type":"City","name":"Makassar"},
+        {"@type":"City","name":"Jayapura"}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Apa saja kota yang tersedia?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Saat ini tersedia Jakarta, Cilacap, Banda Aceh, Makassar, dan Jayapura."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bagaimana jadwal sholat dihitung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Jadwal dihitung menggunakan parameter Kemenag dengan sudut Subuh 20 derajat dan Isya 18 derajat."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah jadwal perlu dicocokkan dengan masjid setempat?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya. Jadwal merupakan perkiraan dan sebaiknya dicocokkan dengan jadwal resmi atau masjid setempat."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <style>
 :root{--bg:#eef3f6;--fg:#10283a;--soft:#587084;--line:#c5d4de;--mark:#0b6b78;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1d2b;--fg:#e8f0f4;--soft:#93aaba;--line:#27425a;--mark:#5cc8c2;color-scheme:dark}}
@@ -15,21 +88,46 @@ button{font:inherit;background:var(--mark);color:#fff;border:0;border-radius:4px
 #lokasi-status{color:var(--soft);font-size:.85rem;margin:8px 0}
 #notif-status{color:var(--soft);font-size:.85rem;margin:8px 0}
 h1{font-size:1.1rem;font-weight:500;color:var(--soft);margin:24px 0 0}
+h2{font-size:1.1rem;margin-top:28px}
+#judul{font-size:1.1rem;font-weight:500;color:var(--soft);margin:24px 0 0}
 #sisa{font-size:clamp(3rem,17vw,6rem);font-weight:200;font-variant-numeric:tabular-nums;line-height:1.1}
 dl{margin:24px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 dd{margin:0;font-variant-numeric:tabular-nums}.next{color:var(--mark);font-weight:700}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
 td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right}
 p{color:var(--soft);font-size:.85rem}
+.seo-copy{font-size:.95rem;line-height:1.7}
+.city-list{padding-left:20px}
 </style></head><body><main>
+<h1>Jadwal Sholat Hari Ini untuk Kota di Indonesia</h1>
 <label>Kota <select id="kota"></select></label>
 <button id="lokasi" type="button">Gunakan lokasi saya</button>
 <p id="lokasi-status" role="status"></p>
 <button id="notifikasi" type="button">Aktifkan notifikasi</button>
 <p id="notif-status" role="status"></p>
-<h1 id="judul"></h1><div id="sisa"></div>
+<h2 id="judul"></h2><div id="sisa"></div>
 <dl id="hari"></dl>
 <h2 id="bulan"></h2><div class="scroll"><table id="tabel"></table></div>
+<section aria-labelledby="tentang">
+<h2 id="tentang">Jadwal sholat untuk kota Indonesia</h2>
+<p class="seo-copy">Waktu Sholat menampilkan jadwal sholat harian, imsakiyah, dan jadwal bulanan dengan countdown menuju waktu sholat berikutnya. Pilih kota atau gunakan lokasi untuk memilih kota terdekat dari daftar berikut:</p>
+<ul class="city-list">
+<li>Jadwal sholat Jakarta</li>
+<li>Jadwal sholat Cilacap</li>
+<li>Jadwal sholat Banda Aceh</li>
+<li>Jadwal sholat Makassar</li>
+<li>Jadwal sholat Jayapura</li>
+</ul>
+</section>
+<section aria-labelledby="faq">
+<h2 id="faq">Pertanyaan yang sering ditanyakan</h2>
+<h3>Apa saja kota yang tersedia?</h3>
+<p class="seo-copy">Saat ini tersedia Jakarta, Cilacap, Banda Aceh, Makassar, dan Jayapura.</p>
+<h3>Bagaimana jadwal sholat dihitung?</h3>
+<p class="seo-copy">Jadwal dihitung menggunakan parameter Kemenag dengan sudut Subuh 20 derajat dan Isya 18 derajat.</p>
+<h3>Apakah jadwal perlu dicocokkan dengan masjid setempat?</h3>
+<p class="seo-copy">Ya. Jadwal merupakan perkiraan dan sebaiknya dicocokkan dengan jadwal resmi atau masjid setempat.</p>
+</section>
 <p>Dihitung dengan parameter Kemenag (Subuh 20°, Isya 18°). Versi uji coba: cocokkan dengan jadwal resmi atau masjid setempat.</p>
 </main><script src="hisab.js"></script><script src="notifications.js"></script><script>
 const KOTA={Jakarta:[-6.1753,106.8271,'Asia/Jakarta',7],Cilacap:[-7.7279,109.0090,'Asia/Jakarta',7],
