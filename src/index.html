@@ -119,18 +119,27 @@ td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right}
 p{color:var(--soft);font-size:.85rem}
 .seo-copy{font-size:.95rem;line-height:1.7}
 .city-list{padding-left:20px}
-</style></head><body><main>
+</style><link rel="stylesheet" href="style.css"></head><body><main>
+<header class="app-header"><img src="icon.svg" alt=""><div><strong>Waktu Sholat</strong><span>Jadwal sholat Indonesia</span></div></header>
 <h1>Jadwal Sholat Hari Ini untuk Kota di Indonesia</h1>
+<section class="control-panel">
 <label>Kota <select id="kota"></select></label>
 <button id="lokasi" type="button">Gunakan lokasi saya</button>
 <p id="lokasi-status" role="status"></p>
 <button id="notifikasi" type="button">Aktifkan notifikasi</button>
 <p id="notif-status" role="status"></p>
+</section>
+<section class="countdown-panel">
 <h2 id="judul"></h2><div id="sisa"></div>
+</section>
+<section class="schedule-panel">
 <dl id="hari"></dl>
+</section>
+<section class="monthly-panel">
 <h2 id="bulan"></h2><div class="scroll"><table id="tabel"></table></div>
+</section>
 <p id="tanggal-hijriah" class="seo-copy"></p>
-<section aria-labelledby="tentang">
+<section class="content-panel" aria-labelledby="tentang">
 <h2 id="tentang">Jadwal sholat untuk kota Indonesia</h2>
 <p class="seo-copy">Waktu Sholat menampilkan jadwal sholat harian, imsakiyah, dan jadwal bulanan dengan countdown menuju waktu sholat berikutnya. Pilih kota atau gunakan lokasi untuk memilih kota terdekat dari daftar berikut:</p>
 <ul class="city-list">
@@ -162,7 +171,7 @@ p{color:var(--soft);font-size:.85rem}
 <li><a href="sorong/">Jadwal sholat Sorong</a></li>
 </ul>
 </section>
-<section aria-labelledby="faq">
+<section class="content-panel" aria-labelledby="faq">
 <h2 id="faq">Pertanyaan yang sering ditanyakan</h2>
 <h3>Apa saja kota yang tersedia?</h3>
 <p class="seo-copy">Saat ini tersedia kota-kota besar di Indonesia, termasuk Jakarta, Cilacap, Banda Aceh, Makassar, Jayapura, Bandung, Semarang, Surabaya, Yogyakarta, Medan, Denpasar, dan kota lainnya.</p>

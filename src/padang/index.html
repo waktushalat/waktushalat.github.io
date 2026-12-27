@@ -29,17 +29,24 @@ dl div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1
 dd{margin:0}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}
 td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right}
 p,li{color:var(--soft)}
-</style></head><body data-city="Padang">
+</style><link rel="stylesheet" href="../style.css"></head><body data-city="Padang">
 <main>
+<header class="app-header"><img src="../icon.svg" alt=""><div><strong>Waktu Sholat</strong><span>Jadwal sholat Indonesia</span></div></header>
 <h1>Jadwal Sholat Padang Hari Ini</h1>
 <p>Jadwal sholat Padang untuk hari ini, imsakiyah, countdown, dan jadwal bulanan.</p>
+<section class="countdown-panel">
 <h2 id="next-prayer">Menuju waktu sholat berikutnya di Padang</h2>
 <div id="countdown" aria-live="polite">--:--:--</div>
+</section>
+<section class="schedule-panel">
 <dl id="today"></dl>
+</section>
+<section class="monthly-panel">
 <h2 id="month">Jadwal bulanan</h2>
 <div class="scroll"><table id="monthly"></table></div>
 <p id="hijriah-date" class="seo-copy"></p>
-<section>
+</section>
+<section class="content-panel">
 <h2>Jadwal sholat Padang dengan parameter Kemenag</h2>
 <p>Jadwal dihitung menggunakan parameter Kemenag dengan sudut Subuh 20 derajat dan Isya 18 derajat. Hasil merupakan perkiraan dan sebaiknya dicocokkan dengan jadwal resmi atau masjid setempat.</p>
 <h2>Lokasi Padang</h2>
