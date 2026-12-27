@@ -80,7 +80,7 @@ p,li{color:var(--soft)}
 <h2>Lokasi ${city.name}</h2>
 <p>Koordinat perkiraan: ${city.lat}, ${city.lon}. Kota terdekat dipilih dari daftar kota yang tersedia.</p>
 </section>
-<p><a href="../">Kembali ke jadwal sholat semua kota</a></p>
+<p><a href="../">Kembali ke jadwal sholat semua kota</a> · <a href="../privacy.html">Kebijakan privasi</a></p>
 <p id="status" role="status"></p>
 </main>
 <script src="../cities.js"></script>
@@ -92,6 +92,7 @@ p,li{color:var(--soft)}
 function generateSitemap(sourceDir) {
   const urls = [
     { loc: 'https://waktushalat.github.io/', priority: '1.0' },
+    { loc: 'https://waktushalat.github.io/privacy.html', priority: '0.3' },
     ...CITIES.map(city => ({
       loc: `https://waktushalat.github.io/${city.slug}/`,
       priority: '0.8'

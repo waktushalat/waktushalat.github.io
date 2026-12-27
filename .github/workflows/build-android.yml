@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'android/**'
       - 'scripts/build-capacitor.js'
+      - 'scripts/generate-city-pages.js'
       - 'capacitor.config.json'
       - 'package.json'
       - 'package-lock.json'

@@ -51,7 +51,7 @@ Perhitungan saat ini dikalibrasi terutama untuk Jakarta. Hasil kota lain perlu d
 
 ## Menambah kota
 
-Tambahkan entri kota pada objek `KOTA` di `src/index.html` dengan format:
+Tambahkan entri kota pada objek `KOTA` di `src/cities.js` dengan format:
 
 ```js
 NamaKota: [latitude, longitude, zonaIANA, offsetUTC]

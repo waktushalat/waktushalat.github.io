@@ -20,6 +20,7 @@ test('menghasilkan halaman kota dengan SEO dan sitemap', () => {
     }
 
     const sitemap = fs.readFileSync(path.join(sourceDir, 'sitemap.xml'), 'utf8');
+    assert.match(sitemap, /https:\/\/waktushalat\.github\.io\/privacy\.html/);
     for (const city of CITIES) {
       assert.match(sitemap, new RegExp(`https://waktushalat.github.io/${city.slug}/`));
     }
