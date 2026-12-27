@@ -1,6 +1,9 @@
 {
   "name": "waktu-sholat",
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "node --test",
     "build:capacitor": "node scripts/build-capacitor.js",
