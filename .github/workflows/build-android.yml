@@ -9,9 +9,11 @@ on:
       - 'android/**'
       - 'scripts/build-capacitor.js'
       - 'scripts/generate-city-pages.js'
+      - 'scripts/generate-icons.js'
       - 'capacitor.config.json'
       - 'package.json'
       - 'package-lock.json'
+      - 'src/icon.svg'
       - 'test/**'
       - '.github/workflows/build-android.yml'
   workflow_dispatch:
@@ -45,6 +47,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      - run: npm run generate:icons
       - run: npm run cap:sync
       - working-directory: android
         run: |

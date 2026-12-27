@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test",
     "generate:city-pages": "node scripts/generate-city-pages.js",
+    "generate:icons": "node scripts/generate-icons.js",
     "build:capacitor": "npm run generate:city-pages && node scripts/build-capacitor.js",
     "cap:sync": "npm run build:capacitor && cap sync android",
     "android": "npm run build:capacitor && cap sync android && cap open android"
@@ -17,6 +18,7 @@
     "@capacitor/local-notifications": "^9.0.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.2.1"
+    "@capacitor/cli": "^9.2.1",
+    "sharp": "^0.35.6"
   }
 }

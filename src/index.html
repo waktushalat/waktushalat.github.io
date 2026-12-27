@@ -130,7 +130,10 @@ p{color:var(--soft);font-size:.85rem}
 <p id="notif-status" role="status"></p>
 </section>
 <section class="countdown-panel">
-<h2 id="judul"></h2><div id="sisa"></div>
+<div class="hero-kicker">Waktu sholat berikutnya</div>
+<h2 id="judul">Menuju waktu sholat berikutnya</h2>
+<div id="sisa" aria-live="polite">--:--:--</div>
+<div class="hero-meta"><span id="hero-city">Jakarta</span><span id="hero-date">Tanggal hari ini</span></div>
 </section>
 <section class="schedule-panel">
 <dl id="hari"></dl>
@@ -223,6 +226,8 @@ function tik(){
   document.title=`Jadwal Sholat ${sel.value} Hari Ini`;
   $('judul').textContent=`Menuju ${next||'Subuh'} di ${sel.value}`;
   $('sisa').textContent=[sisa/3600,sisa/60%60,sisa%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+  $('hero-city').textContent=sel.value;
+  $('hero-date').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(n);
   const k=[sel.value,y,m,d,next].join();
   if(k===kunci)return;kunci=k;
   $('hari').innerHTML=Object.entries(h).map(([a,b])=>`<div class="${a===next?'next':''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('');

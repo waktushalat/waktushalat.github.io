@@ -29,6 +29,7 @@ npm run android
 ```
 
 - `npm run cap:sync` menyalin aset web ke `www`, lalu sinkronkan ke project Android.
+- `npm run generate:icons` membuat ikon launcher Android dari `src/icon.svg`.
 - `npm run android` membuka project Android di Android Studio.
 - APK debug dapat dibuat dengan `android\gradlew.bat -p android assembleDebug`.
 - Hasil APK berada di `android\app\build\outputs\apk\debug\app-debug.apk`.
