@@ -14,7 +14,7 @@
 
     const dark = value === 'dark' ||
       (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    themeColor?.setAttribute('content', dark ? '#0b1413' : '#fbf6f0');
+    themeColor?.setAttribute('content', dark ? '#0a0b0f' : '#f3f4f8');
     window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: value } }));
   }
 

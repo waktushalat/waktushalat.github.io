@@ -94,6 +94,7 @@ p,li{color:var(--soft)}
 <script src="../cities.js"></script>
 <script src="../hijriah.js"></script>
 <script src="../hisab.js"></script>
+<script src="../settings.js"></script>
 <script src="../city-page.js"></script>
 </body></html>`;
 }
