@@ -1,5 +1,15 @@
-const CACHE = 'waktu-sholat-v1';
-const ASSETS = ['./', './index.html', './hisab.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'waktu-sholat-v2';
+const ASSETS = [
+  './', './index.html', './cities.js', './hijriah.js', './hisab.js',
+  './notifications.js', './manifest.webmanifest', './icon.svg',
+  './privacy.html', './metode-hisab.html',
+  './jakarta/', './cilacap/', './banda-aceh/', './makassar/', './jayapura/',
+  './bandung/', './semarang/', './surabaya/', './yogyakarta/', './malang/',
+  './medan/', './padang/', './pekanbaru/', './palembang/', './bengkulu/',
+  './bandar-lampung/', './denpasar/', './mataram/', './kupang/', './pontianak/',
+  './banjarmasin/', './samarinda/', './balikpapan/', './manado/', './ambon/',
+  './sorong/'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
@@ -18,6 +28,14 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    fetch(event.request)
+      .then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
