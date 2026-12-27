@@ -36,6 +36,7 @@
     const end = new Date(Date.UTC(year, month, 0)).getUTCDate();
     $('month').textContent = 'Jadwal ' +
       new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(now);
+    $('hijriah-date').textContent = `Tanggal Hijriah: ${hijriah(now).label}`;
     $('monthly').innerHTML = '<tr><th>Tgl</th>' +
       Object.keys(schedule).map(name => `<th>${name}</th>`).join('') + '</tr>' +
       Array.from({ length: end }, (_, index) => {

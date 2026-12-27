@@ -129,6 +129,7 @@ p{color:var(--soft);font-size:.85rem}
 <h2 id="judul"></h2><div id="sisa"></div>
 <dl id="hari"></dl>
 <h2 id="bulan"></h2><div class="scroll"><table id="tabel"></table></div>
+<p id="tanggal-hijriah" class="seo-copy"></p>
 <section aria-labelledby="tentang">
 <h2 id="tentang">Jadwal sholat untuk kota Indonesia</h2>
 <p class="seo-copy">Waktu Sholat menampilkan jadwal sholat harian, imsakiyah, dan jadwal bulanan dengan countdown menuju waktu sholat berikutnya. Pilih kota atau gunakan lokasi untuk memilih kota terdekat dari daftar berikut:</p>
@@ -172,7 +173,7 @@ p{color:var(--soft);font-size:.85rem}
 </section>
 <p>Dihitung dengan parameter Kemenag (Subuh 20°, Isya 18°). Versi uji coba: cocokkan dengan jadwal resmi atau masjid setempat.</p>
 <p><a href="privacy.html">Kebijakan privasi</a></p>
-</main><script src="cities.js"></script><script src="hisab.js"></script><script src="notifications.js"></script><script>
+</main><script src="cities.js"></script><script src="hijriah.js"></script><script src="hisab.js"></script><script src="notifications.js"></script><script>
 const KOTA=window.KOTA;
 const $=id=>document.getElementById(id),sel=$('kota');
 for(const k in KOTA)sel.add(new Option(k));
@@ -217,6 +218,7 @@ function tik(){
   if(k===kunci)return;kunci=k;
   $('hari').innerHTML=Object.entries(h).map(([a,b])=>`<div class="${a===next?'next':''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('bulan').textContent='Jadwal '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(n);
+  $('tanggal-hijriah').textContent=`Tanggal Hijriah: ${hijriah(n).label}`;
   const akhir=new Date(Date.UTC(y,m,0)).getUTCDate();
   $('tabel').innerHTML='<tr><th>Tgl</th>'+Object.keys(h).map(a=>`<th>${a}</th>`).join('')+'</tr>'+
     Array.from({length:akhir},(_,i)=>`<tr><td>${i+1}</td>${Object.values(jd(i+1)).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
