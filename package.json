@@ -1,0 +1,7 @@
+{
+  "name": "waktu-sholat",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

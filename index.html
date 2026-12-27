@@ -2,12 +2,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jadwal Sholat Jakarta Hari Ini</title>
 <meta name="description" content="Jadwal sholat dan imsakiyah hari ini serta sebulan penuh, dengan hitung mundur ke waktu sholat berikutnya.">
+<meta name="theme-color" content="#0b6b78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#eef3f6;--fg:#10283a;--soft:#587084;--line:#c5d4de;--mark:#0b6b78;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1d2b;--fg:#e8f0f4;--soft:#93aaba;--line:#27425a;--mark:#5cc8c2;color-scheme:dark}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:24px 16px}
 select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:6px}
+button{font:inherit;background:var(--mark);color:#fff;border:0;border-radius:4px;padding:7px 10px;margin-left:8px}
+#lokasi-status{color:var(--soft);font-size:.85rem;margin:8px 0}
 h1{font-size:1.1rem;font-weight:500;color:var(--soft);margin:24px 0 0}
 #sisa{font-size:clamp(3rem,17vw,6rem);font-weight:200;font-variant-numeric:tabular-nums;line-height:1.1}
 dl{margin:24px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -17,6 +22,8 @@ td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right}
 p{color:var(--soft);font-size:.85rem}
 </style></head><body><main>
 <label>Kota <select id="kota"></select></label>
+<button id="lokasi" type="button">Gunakan lokasi saya</button>
+<p id="lokasi-status" role="status"></p>
 <h1 id="judul"></h1><div id="sisa"></div>
 <dl id="hari"></dl>
 <h2 id="bulan"></h2><div class="scroll"><table id="tabel"></table></div>
@@ -29,6 +36,29 @@ for(const k in KOTA)sel.add(new Option(k));
 try{const s=localStorage.kota;if(KOTA[s])sel.value=s}catch{}
 const WAJIB=['Subuh','Dzuhur','Ashar','Maghrib','Isya'];
 let kunci='';
+function jarak(a,b,c,d){
+  return (a-c)*(a-c)+(b-d)*(b-d);
+}
+function kotaTerdekat(lat,lon){
+  return Object.keys(KOTA).reduce((terdekat,kota)=>{
+    const [kLat,kLon]=KOTA[kota];
+    return jarak(lat,lon,kLat,kLon)<jarak(lat,lon,...KOTA[terdekat].slice(0,2))?kota:terdekat;
+  },Object.keys(KOTA)[0]);
+}
+function gunakanLokasi(){
+  const status=$('lokasi-status');
+  if(!navigator.geolocation){status.textContent='Geolocation tidak didukung browser ini.';return}
+  status.textContent='Mencari lokasi...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const kota=kotaTerdekat(pos.coords.latitude,pos.coords.longitude);
+    sel.value=kota;
+    try{localStorage.kota=kota}catch{}
+    status.textContent=`Kota terdekat: ${kota}`;
+    tik();
+  },()=>{
+    status.textContent='Lokasi tidak dapat diakses. Pilih kota secara manual.';
+  },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+}
 function tik(){
   const [lat,lon,zona,tz]=KOTA[sel.value];
   const n=new Date(Date.now()+tz*36e5),y=n.getUTCFullYear(),m=n.getUTCMonth()+1,d=n.getUTCDate();
@@ -36,6 +66,7 @@ function tik(){
   const jd=(tgl)=>hitung(y,m,tgl,lat,lon,tz),s=t=>t.slice(0,2)*3600+t.slice(3)*60;
   const h=jd(d);
   let next=WAJIB.find(w=>s(h[w])>detik),sisa=next?s(h[next])-detik:86400-detik+s(jd(d+1).Subuh);
+  document.title=`Jadwal Sholat ${sel.value} Hari Ini`;
   $('judul').textContent=`Menuju ${next||'Subuh'} di ${sel.value}`;
   $('sisa').textContent=[sisa/3600,sisa/60%60,sisa%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
   const k=[sel.value,y,m,d,next].join();
@@ -47,5 +78,7 @@ function tik(){
     Array.from({length:akhir},(_,i)=>`<tr><td>${i+1}</td>${Object.values(jd(i+1)).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
 }
 sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik()};
+$('lokasi').onclick=gunakanLokasi;
 tik();setInterval(tik,1000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>
