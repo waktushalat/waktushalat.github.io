@@ -20,6 +20,7 @@
     try {
       widgetPlugin ||= window.Capacitor.registerPlugin('Widget');
       widgetPlugin.setCity({ city: select.value }).catch(() => {});
+      widgetPlugin.setTheme({ theme: $('tema').value }).catch(() => {});
     } catch {}
   }
 
@@ -103,6 +104,7 @@
   }
 
   select.addEventListener('change', setCity);
+  $('tema').addEventListener('change', syncWidget);
   $('lokasi').addEventListener('click', useLocation);
 
   $('notifikasi').addEventListener('click', async () => {

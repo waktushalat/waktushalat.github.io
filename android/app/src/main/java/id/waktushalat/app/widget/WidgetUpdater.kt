@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.widget.RemoteViews
 import id.waktushalat.app.MainActivity
 import id.waktushalat.app.R
@@ -44,20 +45,31 @@ object WidgetUpdater {
         val remainingMillis = next.targetMillis - now.timeInMillis
 
         val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
+        val theme = WidgetPrefs.getTheme(context)
+        val dark = theme == "dark" ||
+            (theme == "system" &&
+                (context.resources.configuration.uiMode and
+                    android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        views.setInt(
+            R.id.widget_root,
+            "setBackgroundResource",
+            if (dark) R.drawable.widget_background_dark else R.drawable.widget_background_light
+        )
         views.setTextViewText(R.id.widget_city, city.name)
         views.setTextViewText(R.id.widget_next, "${next.name} · ${next.time}")
         views.setChronometer(
             R.id.widget_countdown,
-            System.currentTimeMillis() + remainingMillis,
+            SystemClock.elapsedRealtime() + remainingMillis,
             null,
             true
         )
         views.setChronometerCountDown(R.id.widget_countdown, true)
-        views.setTextViewText(R.id.widget_subuh, "Subuh\n${schedule.subuh}")
-        views.setTextViewText(R.id.widget_dzuhur, "Dzuhur\n${schedule.dzuhur}")
-        views.setTextViewText(R.id.widget_ashar, "Ashar\n${schedule.ashar}")
-        views.setTextViewText(R.id.widget_maghrib, "Maghrib\n${schedule.maghrib}")
-        views.setTextViewText(R.id.widget_isya, "Isya\n${schedule.isya}")
+        views.setTextViewText(R.id.widget_subuh_time, schedule.subuh)
+        views.setTextViewText(R.id.widget_dzuhur_time, schedule.dzuhur)
+        views.setTextViewText(R.id.widget_ashar_time, schedule.ashar)
+        views.setTextViewText(R.id.widget_maghrib_time, schedule.maghrib)
+        views.setTextViewText(R.id.widget_isya_time, schedule.isya)
 
         val openApp = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -79,7 +91,7 @@ object WidgetUpdater {
         val targetMillis: Long
     )
 
-    private fun findNextPrayer(
+    internal fun findNextPrayer(
         prayers: List<Pair<String, String>>,
         now: Calendar
     ): NextPrayer {

@@ -23,4 +23,16 @@ class WidgetPlugin : Plugin() {
         WidgetUpdater.updateAll(context)
         call.resolve()
     }
+
+    @PluginMethod
+    fun setTheme(call: PluginCall) {
+        val theme = call.getString("theme")
+        if (theme == null || theme !in setOf("system", "light", "dark")) {
+            call.reject("Tema tidak valid.")
+            return
+        }
+        WidgetPrefs.setTheme(context, theme)
+        WidgetUpdater.updateAll(context)
+        call.resolve()
+    }
 }
