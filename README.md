@@ -4,10 +4,10 @@ Jadwal sholat statis untuk beberapa kota di Indonesia, dengan hitung mundur dan 
 
 ## Menjalankan
 
-Buka `index.html` langsung atau jalankan server lokal:
+Buka folder `src` lewat server lokal:
 
 ```powershell
-python -m http.server 8000
+python -m http.server 8000 --directory src
 ```
 
 Lalu buka `http://localhost:8000`.
@@ -39,7 +39,7 @@ Sebelum rilis, tes notifikasi dan suara adzan pada beberapa HP Android asli. Wid
 
 ## Perhitungan
 
-`hisab.js` menggunakan parameter:
+`src/hisab.js` menggunakan parameter:
 
 - Subuh: -20 derajat
 - Isya: -18 derajat
@@ -51,7 +51,7 @@ Perhitungan saat ini dikalibrasi terutama untuk Jakarta. Hasil kota lain perlu d
 
 ## Menambah kota
 
-Tambahkan entri kota pada objek `KOTA` di `index.html` dengan format:
+Tambahkan entri kota pada objek `KOTA` di `src/index.html` dengan format:
 
 ```js
 NamaKota: [latitude, longitude, zonaIANA, offsetUTC]

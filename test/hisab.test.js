@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const hitung = require('../hisab');
+const hitung = require('../src/hisab');
 
 test('menghasilkan jadwal Jakarta dengan format waktu yang valid', () => {
   const jadwal = hitung(2026, 12, 27, -6.1753, 106.8271, 7);

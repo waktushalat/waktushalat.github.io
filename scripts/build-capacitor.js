@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
+const sourceDir = path.join(root, 'src');
 const webDir = path.join(root, 'www');
 const assets = [
   'index.html',
@@ -16,7 +17,7 @@ fs.rmSync(webDir, { recursive: true, force: true });
 fs.mkdirSync(webDir, { recursive: true });
 
 for (const asset of assets) {
-  fs.copyFileSync(path.join(root, asset), path.join(webDir, asset));
+  fs.copyFileSync(path.join(sourceDir, asset), path.join(webDir, asset));
 }
 
 fs.copyFileSync(
