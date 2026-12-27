@@ -103,3 +103,5 @@ th{text-transform:uppercase;letter-spacing:.5px;color:var(--text-3);font-size:.7
   .app-header{margin-bottom:18px}
   h1{font-size:30px}.countdown-panel{padding:22px}
 }
+
+dl div.next{color:var(--mark);font-weight:700}

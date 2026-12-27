@@ -20,10 +20,15 @@
     return new Date(Date.UTC(y, m - 1, d, hour, minute) - offset * 3600000);
   }
 
-  async function activate(hitung, city) {
+  async function activate(hitung, city, auto = false) {
     const notifications = await plugin();
 
-    const permission = await notifications.requestPermissions();
+    // Saat jadwal ulang otomatis, jangan memunculkan dialog atau layar pengaturan
+    const permission = await (auto ? notifications.checkPermissions() : notifications.requestPermissions());
+    let exact = true;
+    if (auto && notifications.checkExactNotificationSetting) {
+      exact = (await notifications.checkExactNotificationSetting()).exact_alarm === 'granted';
+    }
     if (permission.display !== 'granted') {
       throw new Error('Izin notifikasi belum diberikan.');
     }
@@ -48,7 +53,7 @@
     const d = localNow.getUTCDate();
     const scheduled = [];
 
-    for (let day = 0; day < 7; day++) {
+    for (let day = 0; day < 30; day++) {
       const date = new Date(Date.UTC(y, m - 1, d + day));
       const year = date.getUTCFullYear();
       const month = date.getUTCMonth() + 1;
@@ -64,6 +69,7 @@
           title: `Waktu ${name}`,
           body: `${name} di ${city.name} pukul ${schedule[name]}`,
           schedule: { at, allowWhileIdle: true },
+          isExactNotification: exact,
           channelId: 'prayer-times'
         });
       });
@@ -73,7 +79,10 @@
       throw new Error('Tidak ada waktu sholat mendatang untuk dijadwalkan.');
     }
 
-    await notifications.schedule({ notifications: scheduled });
+    const result = await notifications.schedule({ notifications: scheduled });
+    if (result?.warning && !auto) {
+      throw new Error('Dijadwalkan, tapi bisa telat. Izinkan "Alarm & pengingat" di pengaturan aplikasi.');
+    }
     return scheduled.length;
   }
 

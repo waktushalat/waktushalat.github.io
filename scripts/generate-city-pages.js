@@ -52,7 +52,7 @@ function cityPage(city) {
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:site_name" content="Waktu Sholat">
-<meta property="og:image" content="https://waktushalat.github.io/icon.svg">
+<meta property="og:image" content="https://waktushalat.github.io/og.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 <style>

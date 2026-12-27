@@ -12,6 +12,8 @@
   const wajib = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
   const seconds = time => time.slice(0, 2) * 3600 + time.slice(3) * 60;
 
+  let kunci = '';
+
   function tick() {
     const now = new Date(Date.now() + offset * 3600000);
     const year = now.getUTCFullYear();
@@ -29,14 +31,17 @@
       .map(value => String(Math.floor(value)).padStart(2, '0'))
       .join(':');
     $('next-prayer').textContent = `Menuju ${next || 'Subuh'} di ${cityName}`;
+    const key = [year, month, day, next].join();
+    if (key === kunci) return;
+    kunci = key;
     $('today').innerHTML = Object.entries(schedule)
-      .map(([name, time]) => `<div><dt>${name}</dt><dd>${time}</dd></div>`)
+      .map(([name, time]) => `<div class="${name === next ? 'next' : ''}"><dt>${name}</dt><dd>${time}</dd></div>`)
       .join('');
 
     const end = new Date(Date.UTC(year, month, 0)).getUTCDate();
     $('month').textContent = 'Jadwal ' +
       new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(now);
-    $('hijriah-date').textContent = `Tanggal Hijriah: ${hijriah(now).label}`;
+    try { $('hijriah-date').textContent = `Tanggal Hijriah: ${hijriah(now).label} (kalender Umm al-Qura, bisa beda dari penetapan pemerintah)`; } catch {}
     $('monthly').innerHTML = '<tr><th>Tgl</th>' +
       Object.keys(schedule).map(name => `<th>${name}</th>`).join('') + '</tr>' +
       Array.from({ length: end }, (_, index) => {
@@ -49,3 +54,4 @@
   tick();
   setInterval(tick, 1000);
 })();
+if(window.Capacitor?.isNativePlatform?.())document.querySelectorAll('a[href$="/"]').forEach(a=>a.setAttribute('href',a.getAttribute('href')+'index.html'));

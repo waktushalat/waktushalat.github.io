@@ -13,23 +13,18 @@
     ));
     const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
       day: 'numeric',
-      month: 'long',
+      month: 'numeric',
       year: 'numeric',
       timeZone: 'UTC'
     });
     const parts = Object.fromEntries(
       formatter.formatToParts(gregorian).map(part => [part.type, part.value])
     );
-    const monthName = parts.month;
-    const month = MONTHS.findIndex(name =>
-      name === monthName ||
-      (name === 'Dzulqaidah' && monthName === 'Dhuʻl-Qaʻdah') ||
-      (name === 'Dzulhijjah' && monthName === 'Dhuʻl-Hijjah')
-    ) + 1;
+    const month = parseInt(parts.month, 10);
     const day = Number(parts.day);
-    const year = Number(parts.year);
+    const year = parseInt(parts.year, 10);
 
-    if (!month || !day || !year) {
+    if (!MONTHS[month - 1] || !day || !year || year > 1700) {
       throw new Error('Konversi tanggal Hijriah tidak didukung browser ini.');
     }
 

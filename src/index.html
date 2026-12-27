@@ -18,7 +18,7 @@
 <meta property="og:description" content="Cek jadwal sholat, imsakiyah, dan countdown waktu sholat berikutnya untuk kota-kota di Indonesia.">
 <meta property="og:url" content="https://waktushalat.github.io/">
 <meta property="og:site_name" content="Waktu Sholat">
-<meta property="og:image" content="https://waktushalat.github.io/icon.svg">
+<meta property="og:image" content="https://waktushalat.github.io/og.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Jadwal Sholat Indonesia Hari Ini">
 <meta name="twitter:description" content="Jadwal sholat dan imsakiyah harian serta bulanan untuk kota-kota di Indonesia.">
@@ -212,6 +212,7 @@ function gunakanLokasi(){
     try{localStorage.kota=kota}catch{}
     status.textContent=`Kota terdekat: ${kota}`;
     tik();
+    jadwalUlang();
   },()=>{
     status.textContent='Lokasi tidak dapat diakses. Pilih kota secara manual.';
   },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
@@ -232,24 +233,36 @@ function tik(){
   if(k===kunci)return;kunci=k;
   $('hari').innerHTML=Object.entries(h).map(([a,b])=>`<div class="${a===next?'next':''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('bulan').textContent='Jadwal '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(n);
-  $('tanggal-hijriah').textContent=`Tanggal Hijriah: ${hijriah(n).label}`;
+  try { $('tanggal-hijriah').textContent=`Tanggal Hijriah: ${hijriah(n).label} (kalender Umm al-Qura, bisa beda dari penetapan pemerintah)`; } catch {}
   const akhir=new Date(Date.UTC(y,m,0)).getUTCDate();
   $('tabel').innerHTML='<tr><th>Tgl</th>'+Object.keys(h).map(a=>`<th>${a}</th>`).join('')+'</tr>'+
     Array.from({length:akhir},(_,i)=>`<tr><td>${i+1}</td>${Object.values(jd(i+1)).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
 }
-sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik()};
+const native=!!window.Capacitor?.isNativePlatform?.();
+if(window.Capacitor?.isNativePlatform?.())document.querySelectorAll('a[href$="/"]').forEach(a=>a.setAttribute('href',a.getAttribute('href')+'index.html'));
+if(!native){$('notifikasi').hidden=true;$('notif-status').hidden=true}
+function jadwalUlang(){
+  let aktif=false;try{aktif=localStorage.notif==='1'}catch{}
+  if(!native||!aktif)return;
+  const [lat,lon,,tz]=KOTA[sel.value];
+  window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz},true)
+    .catch(e=>{$('notif-status').textContent=e.message});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)jadwalUlang()});
+sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik();jadwalUlang()};
 $('lokasi').onclick=gunakanLokasi;
 $('notifikasi').onclick=async()=>{
   const status=$('notif-status');
   const [lat,lon,zona,tz]=KOTA[sel.value];
   status.textContent='Menjadwalkan notifikasi...';
+  try{localStorage.notif='1'}catch{}
   try{
     const count=await window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz});
-    status.textContent=`${count} notifikasi dijadwalkan untuk 7 hari.`;
+    status.textContent=`${count} notifikasi dijadwalkan untuk 30 hari.`;
   }catch(error){
     status.textContent=error.message;
   }
 };
-tik();setInterval(tik,1000);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+tik();setInterval(tik,1000);jadwalUlang();
+if(!native&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>
