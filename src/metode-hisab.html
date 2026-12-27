@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Metode Hisab Jadwal Sholat - Waktu Sholat</title>
+  <meta name="description" content="Penjelasan metode hisab, parameter Kemenag, koreksi waktu, dan batas akurasi jadwal sholat Waktu Sholat.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://waktushalat.github.io/metode-hisab.html">
+  <link rel="alternate" hreflang="id" href="https://waktushalat.github.io/metode-hisab.html">
+  <link rel="alternate" hreflang="x-default" href="https://waktushalat.github.io/metode-hisab.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Metode Hisab Jadwal Sholat">
+  <meta property="og:description" content="Parameter hisab, koreksi waktu, dan batas akurasi jadwal sholat.">
+  <meta property="og:url" content="https://waktushalat.github.io/metode-hisab.html">
+  <meta property="og:site_name" content="Waktu Sholat">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"Article",
+    "headline":"Metode Hisab Jadwal Sholat",
+    "inLanguage":"id-ID",
+    "about":"Hisab waktu sholat",
+    "author":{"@type":"Organization","name":"Waktu Sholat"},
+    "publisher":{"@type":"Organization","name":"Waktu Sholat"},
+    "mainEntityOfPage":"https://waktushalat.github.io/metode-hisab.html"
+  }
+  </script>
+  <style>
+    :root{--bg:#eef3f6;--fg:#10283a;--soft:#587084;--line:#c5d4de;--mark:#0b6b78}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:720px;margin:auto;padding:24px 16px}
+    h1{font-size:1.8rem}h2{font-size:1.2rem;margin-top:28px}
+    p,li{line-height:1.7}table{border-collapse:collapse;width:100%}
+    th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+    code{background:var(--line);padding:2px 4px;border-radius:3px}
+    a{color:var(--mark)}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Metode Hisab Jadwal Sholat</h1>
+  <p>Halaman ini menjelaskan cara Waktu Sholat menghitung perkiraan waktu sholat. Jadwal tidak menggantikan pengumuman resmi pemerintah atau masjid setempat.</p>
+
+  <h2>Parameter utama</h2>
+  <table>
+    <thead><tr><th>Waktu</th><th>Parameter</th></tr></thead>
+    <tbody>
+      <tr><td>Subuh</td><td>Ketinggian matahari -20 derajat</td></tr>
+      <tr><td>Terbit</td><td>Ketinggian matahari -0.833 derajat</td></tr>
+      <tr><td>Dzuhur</td><td>Transit matahari, ditambah ihtiyat</td></tr>
+      <tr><td>Ashar</td><td>Bayangan benda sama dengan panjang benda ditambah tinggi benda</td></tr>
+      <tr><td>Maghrib</td><td>Ketinggian matahari -0.833 derajat</td></tr>
+      <tr><td>Isya</td><td>Ketinggian matahari -18 derajat</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Ihtiyat dan pembulatan</h2>
+  <p>Waktu Subuh, Dhuha, Dzuhur, Ashar, Maghrib, dan Isya menggunakan ihtiyat 2 menit. Terbit menggunakan koreksi khusus. Waktu dibulatkan ke menit terdekat sesuai aturan perhitungan pada <code>src/hisab.js</code>.</p>
+
+  <h2>Koordinat dan zona waktu</h2>
+  <p>Setiap kota menyimpan koordinat lintang, bujur, zona IANA, dan offset UTC pada <code>src/cities.js</code>. Geolocation memilih kota terdekat dari daftar yang tersedia, bukan menghitung posisi pengguna secara langsung.</p>
+
+  <h2>Batas akurasi</h2>
+  <ul>
+    <li>Perhitungan merupakan perkiraan astronomis dan belum menggantikan jadwal resmi.</li>
+    <li>Koordinat kota adalah koordinat perkiraan pusat kota.</li>
+    <li>Koreksi lokal dapat berbeda antar kota dan antar masjid.</li>
+    <li>Ketinggian tempat, cuaca, dan kondisi lingkungan dapat memengaruhi waktu terbit dan maghrib.</li>
+    <li>Awal Ramadan dan Dzulhijjah tetap membutuhkan rukyat atau keputusan resmi.</li>
+  </ul>
+
+  <h2>Verifikasi jadwal</h2>
+  <p>Untuk penggunaan harian, cocokkan jadwal dengan Kementerian Agama, organisasi Islam setempat, atau masjid yang Anda ikuti. Jika terdapat selisih, gunakan jadwal resmi setempat.</p>
+
+  <h2>Teknis</h2>
+  <p>Perhitungan dilakukan sepenuhnya pada perangkat. Tidak ada API waktu sholat yang dipanggil, sehingga jadwal tetap tersedia offline setelah aset web dimuat.</p>
+
+  <p><a href="./">Kembali ke jadwal sholat</a> · <a href="privacy.html">Kebijakan privasi</a></p>
+</main>
+</body>
+</html>
