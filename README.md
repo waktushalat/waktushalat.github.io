@@ -36,7 +36,19 @@ npm run android
 
 Local Notifications dijadwalkan oleh plugin native dan menyimpan beberapa hari ke depan. Jangan mengandalkan JavaScript yang berjalan di background untuk alarm.
 
-Sebelum rilis, tes notifikasi dan suara adzan pada beberapa HP Android asli. Widget layar utama belum disertakan dan membutuhkan implementasi native terpisah.
+Sebelum rilis, tes notifikasi dan suara adzan pada beberapa HP Android asli. Widget layar utama sudah tersedia sebagai implementasi native dan perlu diuji pada beberapa ukuran launcher.
+
+## Widget Android
+
+Widget layar utama dibuat native di `android/app/src/main/java/id/waktushalat/app/widget`.
+
+- Menampilkan kota, waktu sholat berikutnya, countdown, dan lima waktu wajib.
+- Menghitung jadwal langsung pada perangkat dengan Kotlin.
+- Diperbarui setiap 30 menit dan saat aplikasi dibuka.
+- Kota dipilih dari aplikasi web/Capacitor lalu disinkronkan ke SharedPreferences native.
+- Klik widget membuka aplikasi Waktu Sholat.
+
+Widget dapat ditambahkan dari layar utama Android melalui menu widget.
 
 ## Perhitungan
 

@@ -193,6 +193,14 @@ sel.value='Jakarta';
 try{const s=localStorage.kota;if(KOTA[s])sel.value=s}catch{}
 const WAJIB=['Subuh','Dzuhur','Ashar','Maghrib','Isya'];
 let kunci='';
+let widgetPlugin;
+function syncWidgetCity(){
+  if(!window.Capacitor?.isNativePlatform?.())return;
+  try{
+    widgetPlugin ||= window.Capacitor.registerPlugin('Widget');
+    widgetPlugin.setCity({city:sel.value}).catch(()=>{});
+  }catch{}
+}
 function jarak(a,b,c,d){
   return (a-c)*(a-c)+(b-d)*(b-d);
 }
@@ -213,6 +221,7 @@ function gunakanLokasi(){
     status.textContent=`Kota terdekat: ${kota}`;
     tik();
     jadwalUlang();
+    syncWidgetCity();
   },()=>{
     status.textContent='Lokasi tidak dapat diakses. Pilih kota secara manual.';
   },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
@@ -249,7 +258,7 @@ function jadwalUlang(){
     .catch(e=>{$('notif-status').textContent=e.message});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)jadwalUlang()});
-sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik();jadwalUlang()};
+sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik();jadwalUlang();syncWidgetCity()};
 $('lokasi').onclick=gunakanLokasi;
 $('notifikasi').onclick=async()=>{
   const status=$('notif-status');
@@ -263,6 +272,6 @@ $('notifikasi').onclick=async()=>{
     status.textContent=error.message;
   }
 };
-tik();setInterval(tik,1000);jadwalUlang();
+tik();setInterval(tik,1000);jadwalUlang();syncWidgetCity();
 if(!native&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>

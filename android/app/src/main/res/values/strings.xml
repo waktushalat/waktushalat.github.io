@@ -4,4 +4,5 @@
     <string name="title_activity_main">Waktu Sholat</string>
     <string name="package_name">id.waktushalat.app</string>
     <string name="custom_url_scheme">id.waktushalat.app</string>
+    <string name="widget_description">Jadwal sholat dan waktu berikutnya</string>
 </resources>
