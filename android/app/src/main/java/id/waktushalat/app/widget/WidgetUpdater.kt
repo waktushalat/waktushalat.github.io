@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.SystemClock
 import android.widget.RemoteViews
 import id.waktushalat.app.MainActivity
@@ -56,6 +57,16 @@ object WidgetUpdater {
             "setBackgroundResource",
             if (dark) R.drawable.widget_background_dark else R.drawable.widget_background_light
         )
+        val primaryText = Color.parseColor(if (dark) "#F8FAFC" else "#0F172A")
+        val secondaryText = Color.parseColor(if (dark) "#94A3B8" else "#64748B")
+        val accentText = Color.parseColor(if (dark) "#34D399" else "#059669")
+        val nextPillBg = if (dark) R.drawable.widget_next_pill_dark else R.drawable.widget_next_pill_light
+
+        views.setTextColor(R.id.widget_city, primaryText)
+        views.setTextColor(R.id.widget_next, accentText)
+        views.setTextColor(R.id.widget_countdown, primaryText)
+        views.setTextColor(R.id.widget_subtitle, secondaryText)
+
         views.setTextViewText(R.id.widget_city, city.name)
         views.setTextViewText(R.id.widget_next, "${next.name} · ${next.time}")
         views.setChronometer(
@@ -70,6 +81,20 @@ object WidgetUpdater {
         views.setTextViewText(R.id.widget_ashar_time, schedule.ashar)
         views.setTextViewText(R.id.widget_maghrib_time, schedule.maghrib)
         views.setTextViewText(R.id.widget_isya_time, schedule.isya)
+
+        val prayerViews = listOf(
+            Triple("Subuh", R.id.widget_subuh, Pair(R.id.widget_subuh_label, R.id.widget_subuh_time)),
+            Triple("Dzuhur", R.id.widget_dzuhur, Pair(R.id.widget_dzuhur_label, R.id.widget_dzuhur_time)),
+            Triple("Ashar", R.id.widget_ashar, Pair(R.id.widget_ashar_label, R.id.widget_ashar_time)),
+            Triple("Maghrib", R.id.widget_maghrib, Pair(R.id.widget_maghrib_label, R.id.widget_maghrib_time)),
+            Triple("Isya", R.id.widget_isya, Pair(R.id.widget_isya_label, R.id.widget_isya_time))
+        )
+        for ((name, colId, textIds) in prayerViews) {
+            val isNext = name == next.name
+            views.setInt(colId, "setBackgroundResource", if (isNext) nextPillBg else 0)
+            views.setTextColor(textIds.first, if (isNext) accentText else secondaryText)
+            views.setTextColor(textIds.second, if (isNext) accentText else primaryText)
+        }
 
         val openApp = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
