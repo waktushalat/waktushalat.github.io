@@ -1,7 +1,7 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jadwal Sholat Indonesia Hari Ini - Waktu Sholat</title>
-<meta name="description" content="Jadwal sholat hari ini dan imsakiyah bulanan untuk Jakarta, Cilacap, Banda Aceh, Makassar, dan Jayapura. Lengkap dengan countdown waktu sholat berikutnya.">
+<meta name="description" content="Jadwal sholat hari ini dan imsakiyah bulanan untuk kota-kota besar di Indonesia. Lengkap dengan countdown waktu sholat berikutnya.">
 <meta name="keywords" content="jadwal sholat, waktu sholat, jadwal sholat Indonesia, jadwal sholat Jakarta, imsakiyah, adzan">
 <meta name="author" content="Waktu Sholat">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -43,7 +43,28 @@
         {"@type":"City","name":"Cilacap"},
         {"@type":"City","name":"Banda Aceh"},
         {"@type":"City","name":"Makassar"},
-        {"@type":"City","name":"Jayapura"}
+        {"@type":"City","name":"Jayapura"},
+        {"@type":"City","name":"Bandung"},
+        {"@type":"City","name":"Semarang"},
+        {"@type":"City","name":"Surabaya"},
+        {"@type":"City","name":"Yogyakarta"},
+        {"@type":"City","name":"Malang"},
+        {"@type":"City","name":"Medan"},
+        {"@type":"City","name":"Padang"},
+        {"@type":"City","name":"Pekanbaru"},
+        {"@type":"City","name":"Palembang"},
+        {"@type":"City","name":"Bengkulu"},
+        {"@type":"City","name":"Bandar Lampung"},
+        {"@type":"City","name":"Denpasar"},
+        {"@type":"City","name":"Mataram"},
+        {"@type":"City","name":"Kupang"},
+        {"@type":"City","name":"Pontianak"},
+        {"@type":"City","name":"Banjarmasin"},
+        {"@type":"City","name":"Samarinda"},
+        {"@type":"City","name":"Balikpapan"},
+        {"@type":"City","name":"Manado"},
+        {"@type":"City","name":"Ambon"},
+        {"@type":"City","name":"Sorong"}
       ]
     },
     {
@@ -54,7 +75,7 @@
           "name": "Apa saja kota yang tersedia?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Saat ini tersedia Jakarta, Cilacap, Banda Aceh, Makassar, dan Jayapura."
+            "text": "Saat ini tersedia kota-kota besar di Indonesia, termasuk Jakarta, Cilacap, Banda Aceh, Makassar, Jayapura, Bandung, Semarang, Surabaya, Yogyakarta, Medan, Denpasar, dan kota lainnya."
           }
         },
         {
@@ -117,12 +138,33 @@ p{color:var(--soft);font-size:.85rem}
 <li><a href="banda-aceh/">Jadwal sholat Banda Aceh</a></li>
 <li><a href="makassar/">Jadwal sholat Makassar</a></li>
 <li><a href="jayapura/">Jadwal sholat Jayapura</a></li>
+<li><a href="bandung/">Jadwal sholat Bandung</a></li>
+<li><a href="semarang/">Jadwal sholat Semarang</a></li>
+<li><a href="surabaya/">Jadwal sholat Surabaya</a></li>
+<li><a href="yogyakarta/">Jadwal sholat Yogyakarta</a></li>
+<li><a href="malang/">Jadwal sholat Malang</a></li>
+<li><a href="medan/">Jadwal sholat Medan</a></li>
+<li><a href="padang/">Jadwal sholat Padang</a></li>
+<li><a href="pekanbaru/">Jadwal sholat Pekanbaru</a></li>
+<li><a href="palembang/">Jadwal sholat Palembang</a></li>
+<li><a href="bengkulu/">Jadwal sholat Bengkulu</a></li>
+<li><a href="bandar-lampung/">Jadwal sholat Bandar Lampung</a></li>
+<li><a href="denpasar/">Jadwal sholat Denpasar</a></li>
+<li><a href="mataram/">Jadwal sholat Mataram</a></li>
+<li><a href="kupang/">Jadwal sholat Kupang</a></li>
+<li><a href="pontianak/">Jadwal sholat Pontianak</a></li>
+<li><a href="banjarmasin/">Jadwal sholat Banjarmasin</a></li>
+<li><a href="samarinda/">Jadwal sholat Samarinda</a></li>
+<li><a href="balikpapan/">Jadwal sholat Balikpapan</a></li>
+<li><a href="manado/">Jadwal sholat Manado</a></li>
+<li><a href="ambon/">Jadwal sholat Ambon</a></li>
+<li><a href="sorong/">Jadwal sholat Sorong</a></li>
 </ul>
 </section>
 <section aria-labelledby="faq">
 <h2 id="faq">Pertanyaan yang sering ditanyakan</h2>
 <h3>Apa saja kota yang tersedia?</h3>
-<p class="seo-copy">Saat ini tersedia Jakarta, Cilacap, Banda Aceh, Makassar, dan Jayapura.</p>
+<p class="seo-copy">Saat ini tersedia kota-kota besar di Indonesia, termasuk Jakarta, Cilacap, Banda Aceh, Makassar, Jayapura, Bandung, Semarang, Surabaya, Yogyakarta, Medan, Denpasar, dan kota lainnya.</p>
 <h3>Bagaimana jadwal sholat dihitung?</h3>
 <p class="seo-copy">Jadwal dihitung menggunakan parameter Kemenag dengan sudut Subuh 20 derajat dan Isya 18 derajat.</p>
 <h3>Apakah jadwal perlu dicocokkan dengan masjid setempat?</h3>
@@ -134,6 +176,7 @@ p{color:var(--soft);font-size:.85rem}
 const KOTA=window.KOTA;
 const $=id=>document.getElementById(id),sel=$('kota');
 for(const k in KOTA)sel.add(new Option(k));
+sel.value='Jakarta';
 try{const s=localStorage.kota;if(KOTA[s])sel.value=s}catch{}
 const WAJIB=['Subuh','Dzuhur','Ashar','Maghrib','Isya'];
 let kunci='';

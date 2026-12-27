@@ -28,3 +28,12 @@ test('menghasilkan halaman kota dengan SEO dan sitemap', () => {
     fs.rmSync(sourceDir, { recursive: true, force: true });
   }
 });
+
+test('Jakarta menjadi kota default dan daftar kota mencakup kota utama', () => {
+  assert.equal(CITIES[0].name, 'Jakarta');
+  assert.ok(CITIES.length >= 25);
+  assert.ok(CITIES.some(city => city.name === 'Bandung'));
+  assert.ok(CITIES.some(city => city.name === 'Surabaya'));
+  assert.ok(CITIES.some(city => city.name === 'Denpasar'));
+  assert.ok(CITIES.some(city => city.name === 'Sorong'));
+});
