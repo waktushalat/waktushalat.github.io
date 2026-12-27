@@ -105,6 +105,7 @@
 
   select.addEventListener('change', setCity);
   $('tema').addEventListener('change', syncWidget);
+  window.addEventListener('themechange', syncWidget);
   $('lokasi').addEventListener('click', useLocation);
 
   $('notifikasi').addEventListener('click', async () => {

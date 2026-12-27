@@ -23,8 +23,15 @@ test('pengaturan menyimpan tema terang dan gelap', () => {
   };
   const storage = new Map();
   const context = {
+    CustomEvent: class CustomEvent {
+      constructor(type, init) {
+        this.type = type;
+        this.detail = init?.detail;
+      }
+    },
     window: {
-      matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} })
+      matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
+      dispatchEvent() {}
     },
     document: {
       documentElement: root,
