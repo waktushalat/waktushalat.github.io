@@ -1,0 +1,8 @@
+{
+  "appId": "id.waktushalat.app",
+  "appName": "Waktu Sholat",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

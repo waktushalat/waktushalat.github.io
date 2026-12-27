@@ -2,6 +2,17 @@
   "name": "waktu-sholat",
   "private": true,
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build:capacitor": "node scripts/build-capacitor.js",
+    "cap:sync": "npm run build:capacitor && cap sync android",
+    "android": "npm run build:capacitor && cap sync android && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
   }
 }

@@ -13,6 +13,7 @@ main{max-width:640px;margin:auto;padding:24px 16px}
 select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:6px}
 button{font:inherit;background:var(--mark);color:#fff;border:0;border-radius:4px;padding:7px 10px;margin-left:8px}
 #lokasi-status{color:var(--soft);font-size:.85rem;margin:8px 0}
+#notif-status{color:var(--soft);font-size:.85rem;margin:8px 0}
 h1{font-size:1.1rem;font-weight:500;color:var(--soft);margin:24px 0 0}
 #sisa{font-size:clamp(3rem,17vw,6rem);font-weight:200;font-variant-numeric:tabular-nums;line-height:1.1}
 dl{margin:24px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -24,11 +25,13 @@ p{color:var(--soft);font-size:.85rem}
 <label>Kota <select id="kota"></select></label>
 <button id="lokasi" type="button">Gunakan lokasi saya</button>
 <p id="lokasi-status" role="status"></p>
+<button id="notifikasi" type="button">Aktifkan notifikasi</button>
+<p id="notif-status" role="status"></p>
 <h1 id="judul"></h1><div id="sisa"></div>
 <dl id="hari"></dl>
 <h2 id="bulan"></h2><div class="scroll"><table id="tabel"></table></div>
 <p>Dihitung dengan parameter Kemenag (Subuh 20°, Isya 18°). Versi uji coba: cocokkan dengan jadwal resmi atau masjid setempat.</p>
-</main><script src="hisab.js"></script><script>
+</main><script src="hisab.js"></script><script src="notifications.js"></script><script>
 const KOTA={Jakarta:[-6.1753,106.8271,'Asia/Jakarta',7],Cilacap:[-7.7279,109.0090,'Asia/Jakarta',7],
 'Banda Aceh':[5.5483,95.3238,'Asia/Jakarta',7],Makassar:[-5.1477,119.4327,'Asia/Makassar',8],Jayapura:[-2.5337,140.7181,'Asia/Jayapura',9]};
 const $=id=>document.getElementById(id),sel=$('kota');
@@ -79,6 +82,17 @@ function tik(){
 }
 sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik()};
 $('lokasi').onclick=gunakanLokasi;
+$('notifikasi').onclick=async()=>{
+  const status=$('notif-status');
+  const [lat,lon,zona,tz]=KOTA[sel.value];
+  status.textContent='Menjadwalkan notifikasi...';
+  try{
+    const count=await window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz});
+    status.textContent=`${count} notifikasi dijadwalkan untuk 7 hari.`;
+  }catch(error){
+    status.textContent=error.message;
+  }
+};
 tik();setInterval(tik,1000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>

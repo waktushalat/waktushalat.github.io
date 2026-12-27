@@ -18,6 +18,25 @@ Lalu buka `http://localhost:8000`.
 npm test
 ```
 
+## Android dengan Capacitor
+
+Project ini menggunakan satu codebase web untuk situs dan APK Android.
+
+```powershell
+npm install
+npm run cap:sync
+npm run android
+```
+
+- `npm run cap:sync` menyalin aset web ke `www`, lalu sinkronkan ke project Android.
+- `npm run android` membuka project Android di Android Studio.
+- APK debug dapat dibuat dengan `android\gradlew.bat -p android assembleDebug`.
+- Hasil APK berada di `android\app\build\outputs\apk\debug\app-debug.apk`.
+
+Local Notifications dijadwalkan oleh plugin native dan menyimpan beberapa hari ke depan. Jangan mengandalkan JavaScript yang berjalan di background untuk alarm.
+
+Sebelum rilis, tes notifikasi dan suara adzan pada beberapa HP Android asli. Widget layar utama belum disertakan dan membutuhkan implementasi native terpisah.
+
 ## Perhitungan
 
 `hisab.js` menggunakan parameter:
