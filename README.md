@@ -68,6 +68,11 @@ Jakarta: [-6.1753, 106.8271, 'Asia/Jakarta', 7]
 Taruh file HTML verifikasi Google langsung di `src/` dengan nama yang diberikan Google.
 Build akan menyalin seluruh isi `src/`, sehingga file tersebut otomatis masuk ke GitHub Pages.
 
+## Halaman kota
+
+`npm run generate:city-pages` membuat halaman SEO untuk setiap kota dari data `src/cities.js`.
+`npm run build:capacitor` menjalankan generator ini sebelum menyalin aset web.
+
 ## Batas akurasi
 
 - Daftar kota masih terbatas.

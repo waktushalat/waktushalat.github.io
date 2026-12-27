@@ -112,11 +112,11 @@ p{color:var(--soft);font-size:.85rem}
 <h2 id="tentang">Jadwal sholat untuk kota Indonesia</h2>
 <p class="seo-copy">Waktu Sholat menampilkan jadwal sholat harian, imsakiyah, dan jadwal bulanan dengan countdown menuju waktu sholat berikutnya. Pilih kota atau gunakan lokasi untuk memilih kota terdekat dari daftar berikut:</p>
 <ul class="city-list">
-<li>Jadwal sholat Jakarta</li>
-<li>Jadwal sholat Cilacap</li>
-<li>Jadwal sholat Banda Aceh</li>
-<li>Jadwal sholat Makassar</li>
-<li>Jadwal sholat Jayapura</li>
+<li><a href="jakarta/">Jadwal sholat Jakarta</a></li>
+<li><a href="cilacap/">Jadwal sholat Cilacap</a></li>
+<li><a href="banda-aceh/">Jadwal sholat Banda Aceh</a></li>
+<li><a href="makassar/">Jadwal sholat Makassar</a></li>
+<li><a href="jayapura/">Jadwal sholat Jayapura</a></li>
 </ul>
 </section>
 <section aria-labelledby="faq">
@@ -129,9 +129,8 @@ p{color:var(--soft);font-size:.85rem}
 <p class="seo-copy">Ya. Jadwal merupakan perkiraan dan sebaiknya dicocokkan dengan jadwal resmi atau masjid setempat.</p>
 </section>
 <p>Dihitung dengan parameter Kemenag (Subuh 20°, Isya 18°). Versi uji coba: cocokkan dengan jadwal resmi atau masjid setempat.</p>
-</main><script src="hisab.js"></script><script src="notifications.js"></script><script>
-const KOTA={Jakarta:[-6.1753,106.8271,'Asia/Jakarta',7],Cilacap:[-7.7279,109.0090,'Asia/Jakarta',7],
-'Banda Aceh':[5.5483,95.3238,'Asia/Jakarta',7],Makassar:[-5.1477,119.4327,'Asia/Makassar',8],Jayapura:[-2.5337,140.7181,'Asia/Jayapura',9]};
+</main><script src="cities.js"></script><script src="hisab.js"></script><script src="notifications.js"></script><script>
+const KOTA=window.KOTA;
 const $=id=>document.getElementById(id),sel=$('kota');
 for(const k in KOTA)sel.add(new Option(k));
 try{const s=localStorage.kota;if(KOTA[s])sel.value=s}catch{}

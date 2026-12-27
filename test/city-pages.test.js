@@ -1,0 +1,29 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { CITIES, generateCityPages } = require('../scripts/generate-city-pages');
+
+test('menghasilkan halaman kota dengan SEO dan sitemap', () => {
+  const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'waktu-sholat-'));
+
+  try {
+    generateCityPages(sourceDir);
+
+    for (const city of CITIES) {
+      const html = fs.readFileSync(path.join(sourceDir, city.slug, 'index.html'), 'utf8');
+      assert.match(html, new RegExp(`<title>Jadwal Sholat ${city.name} Hari Ini</title>`));
+      assert.match(html, new RegExp(`href="https://waktushalat.github.io/${city.slug}/"`));
+      assert.match(html, new RegExp(`<h1>Jadwal Sholat ${city.name} Hari Ini</h1>`));
+      assert.doesNotMatch(html, /undefined|NaN/);
+    }
+
+    const sitemap = fs.readFileSync(path.join(sourceDir, 'sitemap.xml'), 'utf8');
+    for (const city of CITIES) {
+      assert.match(sitemap, new RegExp(`https://waktushalat.github.io/${city.slug}/`));
+    }
+  } finally {
+    fs.rmSync(sourceDir, { recursive: true, force: true });
+  }
+});

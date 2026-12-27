@@ -6,7 +6,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "build:capacitor": "node scripts/build-capacitor.js",
+    "generate:city-pages": "node scripts/generate-city-pages.js",
+    "build:capacitor": "npm run generate:city-pages && node scripts/build-capacitor.js",
     "cap:sync": "npm run build:capacitor && cap sync android",
     "android": "npm run build:capacitor && cap sync android && cap open android"
   },
