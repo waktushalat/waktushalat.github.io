@@ -12,6 +12,7 @@ object NotificationPrefs {
     private const val ENABLED = "enabled"
     private const val BEFORE = "before"
     private const val PENDING = "pending"
+    private const val STICKY = "sticky"
 
     data class Config(
         val city: String,
@@ -59,7 +60,19 @@ object NotificationPrefs {
     fun pending(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(PENDING, 0)
 
+    fun setStickyEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(STICKY, enabled).apply()
+    }
+
+    fun isStickyEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(STICKY, false)
+
     fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        val sticky = isStickyEnabled(context)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .clear()
+            .putBoolean(STICKY, sticky)
+            .apply()
     }
 }

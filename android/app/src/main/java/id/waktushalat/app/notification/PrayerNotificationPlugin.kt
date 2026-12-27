@@ -31,9 +31,44 @@ class PrayerNotificationPlugin : Plugin() {
         }
         val config = NotificationPrefs.Config(city, latitude, longitude, offset, enabled, before)
         val count = PrayerNotificationScheduler.schedule(context, config)
+        if (NotificationPrefs.isStickyEnabled(context)) {
+            StickyNotificationHelper.showOrUpdate(context)
+        }
         call.resolve(com.getcapacitor.JSObject().apply {
             put("count", count)
             put("exact", exactAlarmGranted())
+        })
+    }
+
+    @PluginMethod
+    fun setSticky(call: PluginCall) {
+        val enabled = call.getBoolean("enabled") ?: false
+        val city = call.getString("city")
+        val latitude = call.getDouble("latitude")
+        val longitude = call.getDouble("longitude")
+        val offset = call.getInt("offset")
+        if (!city.isNullOrBlank() && latitude != null && longitude != null && offset != null) {
+            val existing = NotificationPrefs.load(context)
+            NotificationPrefs.save(
+                context,
+                NotificationPrefs.Config(
+                    city,
+                    latitude,
+                    longitude,
+                    offset,
+                    existing?.enabled ?: setOf("Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"),
+                    existing?.beforeMinutes ?: 0
+                )
+            )
+        }
+        NotificationPrefs.setStickyEnabled(context, enabled)
+        if (enabled) {
+            StickyNotificationHelper.showOrUpdate(context)
+        } else {
+            StickyNotificationHelper.cancel(context)
+        }
+        call.resolve(com.getcapacitor.JSObject().apply {
+            put("sticky", enabled)
         })
     }
 
@@ -43,6 +78,7 @@ class PrayerNotificationPlugin : Plugin() {
             put("display", if (NotificationManagerCompat.from(context).areNotificationsEnabled()) "granted" else "denied")
             put("exact", if (exactAlarmGranted()) "granted" else "denied")
             put("pending", NotificationPrefs.pending(context))
+            put("sticky", NotificationPrefs.isStickyEnabled(context))
         })
     }
 

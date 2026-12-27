@@ -25,7 +25,10 @@
   <section class="content-panel">
     <h2>Tampilan</h2>
     <div class="setting-row">
-      <label for="tema">Tema aplikasi</label>
+      <div class="setting-info">
+        <label for="tema">Tema aplikasi</label>
+        <p class="setting-desc">Pilih mode terang, gelap, atau ikuti sistem.</p>
+      </div>
       <select id="tema">
         <option value="system">Ikuti sistem</option>
         <option value="light">Terang</option>
@@ -35,25 +38,41 @@
   </section>
 
   <section class="content-panel">
-    <h2>Kota</h2>
+    <h2>Lokasi &amp; Kota</h2>
     <div class="setting-row">
-      <label for="kota">Kota utama</label>
+      <div class="setting-info">
+        <label for="kota">Kota utama</label>
+        <p class="setting-desc">Digunakan untuk jadwal, widget, dan notifikasi.</p>
+      </div>
       <select id="kota"></select>
     </div>
     <div class="setting-actions">
-      <button id="lokasi" type="button">Gunakan lokasi saya</button>
+      <button id="lokasi" class="btn-secondary" type="button">Gunakan lokasi saya</button>
       <p id="lokasi-status" role="status"></p>
     </div>
   </section>
 
   <section class="content-panel android-settings">
     <h2>Notifikasi</h2>
-    <div class="setting-actions">
-      <button id="notifikasi" type="button">Aktifkan notifikasi</button>
-      <p id="notif-status" role="status"></p>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="notif-sticky">Jadwal selalu aktif</label>
+        <p class="setting-desc">Tampilkan jadwal &amp; hitung mundur sholat di panel notifikasi.</p>
+      </div>
+      <input id="notif-sticky" class="switch" type="checkbox" role="switch">
     </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="notif-adzan">Pengingat adzan</label>
+        <p class="setting-desc">Kirim notifikasi saat masuk waktu sholat.</p>
+      </div>
+      <input id="notif-adzan" class="switch" type="checkbox" role="switch">
+    </div>
+
     <div class="setting-actions">
-      <label>Waktu aktif</label>
+      <label>Waktu sholat aktif</label>
       <div class="prayer-toggles">
         <label><input type="checkbox" id="notif-subuh" value="Subuh" checked> Subuh</label>
         <label><input type="checkbox" id="notif-dzuhur" value="Dzuhur" checked> Dzuhur</label>
@@ -62,8 +81,12 @@
         <label><input type="checkbox" id="notif-isya" value="Isya" checked> Isya</label>
       </div>
     </div>
+
     <div class="setting-row">
-      <label for="notif-before">Pengingat sebelum waktu</label>
+      <div class="setting-info">
+        <label for="notif-before">Pengingat sebelum waktu</label>
+        <p class="setting-desc">Kirim pengingat beberapa menit lebih awal.</p>
+      </div>
       <select id="notif-before">
         <option value="0">Tepat waktu</option>
         <option value="5">5 menit</option>
@@ -71,10 +94,13 @@
         <option value="15">15 menit</option>
       </select>
     </div>
+
     <div class="setting-actions">
-      <button id="buka-alarm" type="button">Pengaturan alarm tepat</button>
-      <button id="buka-battery" type="button">Pengaturan baterai</button>
-      <button id="matikan-notifikasi" type="button">Matikan notifikasi</button>
+      <div class="button-group">
+        <button id="buka-alarm" class="btn-secondary" type="button">Alarm tepat</button>
+        <button id="buka-battery" class="btn-secondary" type="button">Izin baterai</button>
+      </div>
+      <p id="notif-status" role="status"></p>
       <p id="notif-detail" role="status"></p>
     </div>
   </section>

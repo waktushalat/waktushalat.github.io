@@ -14,6 +14,10 @@ import id.waktushalat.app.R
 
 class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == StickyNotificationHelper.ACTION_REFRESH_STICKY) {
+            StickyNotificationHelper.showOrUpdate(context)
+            return
+        }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "prayer-times-v2"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -53,5 +57,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             intent.getIntExtra("id", 0),
             notification
         )
+        if (NotificationPrefs.isStickyEnabled(context)) {
+            StickyNotificationHelper.showOrUpdate(context)
+        }
     }
 }

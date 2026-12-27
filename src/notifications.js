@@ -66,8 +66,27 @@
     return {
       display: display.display,
       exact: status.exact,
-      pending: status.pending
+      pending: status.pending,
+      sticky: !!status.sticky
     };
+  }
+
+  async function setSticky(enabled, city) {
+    if (enabled) {
+      const notifications = await localPlugin();
+      const permission = await notifications.requestPermissions();
+      if (permission.display !== 'granted') {
+        throw new Error('Izin notifikasi belum diberikan.');
+      }
+    }
+    const native = await nativePlugin();
+    return native.setSticky({
+      enabled: !!enabled,
+      city: city?.name,
+      latitude: city?.lat,
+      longitude: city?.lon,
+      offset: city?.offset
+    });
   }
 
   async function openExactSettings() {
@@ -91,6 +110,7 @@
   window.waktuSholatNotifications = {
     activate,
     getStatus,
+    setSticky,
     openExactSettings,
     openBatterySettings,
     disable

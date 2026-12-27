@@ -155,10 +155,41 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .setting-row,.setting-actions{padding:16px 20px;border-bottom:1px solid var(--border)}
 .setting-row:last-child,.setting-actions:last-child{border-bottom:0}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.setting-row label{font-size:14px;font-weight:650}
-.setting-row select{min-width:170px}
+.setting-info{flex:1;min-width:0}
+.setting-row label{display:block;font-size:14px;font-weight:650}
+.setting-desc{margin:2px 0 0;font-size:12px;color:var(--text-3);line-height:1.4}
+.setting-row select{min-width:160px;flex-shrink:0}
 .setting-actions label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
 .setting-actions p{margin-bottom:0}
+.button-group{display:flex;flex-wrap:wrap;gap:8px}
+.btn-secondary{
+  background:var(--surface-soft);
+  color:var(--text);
+  border:1px solid var(--border-strong);
+  box-shadow:none;
+  font-size:13px;
+  padding:9px 15px
+}
+.btn-secondary:hover{background:var(--border)}
+input.switch{
+  -webkit-appearance:none;appearance:none;
+  position:relative;flex-shrink:0;
+  width:48px;height:28px;padding:0;margin:0;
+  border-radius:999px;border:1px solid var(--border-strong);
+  background:var(--surface-soft);cursor:pointer;
+  transition:background-color .2s ease,border-color .2s ease
+}
+input.switch:before{
+  content:"";position:absolute;top:2px;left:2px;
+  width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);
+  transition:transform .2s ease
+}
+input.switch:checked{
+  background:var(--accent);border-color:var(--accent)
+}
+input.switch:checked:before{transform:translateX(20px)}
+input.switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .prayer-toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .prayer-toggles label{
   display:inline-flex;align-items:center;gap:6px;
@@ -246,6 +277,6 @@ tr:last-child td{border-bottom:0}
   h1{font-size:26px}
   .countdown-panel{padding:22px 18px}
   .settings-button{font-size:12px;padding:8px 13px}
-  .setting-row{align-items:flex-start;flex-direction:column}
-  .setting-row select{width:100%}
+  .setting-row{align-items:center;flex-direction:row;gap:12px}
+  .setting-row select{width:auto;min-width:130px;margin-bottom:0}
 }

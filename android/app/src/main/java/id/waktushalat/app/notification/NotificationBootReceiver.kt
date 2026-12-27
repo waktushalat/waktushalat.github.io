@@ -9,7 +9,12 @@ class NotificationBootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED
         ) return
-        val config = NotificationPrefs.load(context) ?: return
-        PrayerNotificationScheduler.schedule(context, config)
+        val config = NotificationPrefs.load(context)
+        if (config != null) {
+            PrayerNotificationScheduler.schedule(context, config)
+        }
+        if (NotificationPrefs.isStickyEnabled(context)) {
+            StickyNotificationHelper.showOrUpdate(context)
+        }
     }
 }
