@@ -26,7 +26,7 @@
     // Saat jadwal ulang otomatis, jangan memunculkan dialog atau layar pengaturan
     const permission = await (auto ? notifications.checkPermissions() : notifications.requestPermissions());
     let exact = true;
-    if (auto && notifications.checkExactNotificationSetting) {
+    if (notifications.checkExactNotificationSetting) {
       exact = (await notifications.checkExactNotificationSetting()).exact_alarm === 'granted';
     }
     if (permission.display !== 'granted') {
@@ -34,17 +34,16 @@
     }
 
     await notifications.createChannel({
-      id: 'prayer-times',
+      id: 'prayer-times-v2',
       name: 'Waktu Sholat',
       description: 'Pengingat waktu sholat',
       importance: 5,
-      visibility: 1
+      visibility: 1,
+      vibration: true,
+      lights: true
     });
 
-    const pending = await notifications.getPending();
-    if (pending.notifications.length) {
-      await notifications.cancel({ notifications: pending.notifications });
-    }
+    await notifications.cancelAll();
 
     const now = new Date();
     const localNow = new Date(now.getTime() + city.offset * 3600000);
@@ -70,7 +69,7 @@
           body: `${name} di ${city.name} pukul ${schedule[name]}`,
           schedule: { at, allowWhileIdle: true },
           isExactNotification: exact,
-          channelId: 'prayer-times'
+          channelId: 'prayer-times-v2'
         });
       });
     }
@@ -80,11 +79,39 @@
     }
 
     const result = await notifications.schedule({ notifications: scheduled });
-    if (result?.warning && !auto) {
-      throw new Error('Dijadwalkan, tapi bisa telat. Izinkan "Alarm & pengingat" di pengaturan aplikasi.');
-    }
-    return scheduled.length;
+    return {
+      count: scheduled.length,
+      exact,
+      warning: result?.warning || null
+    };
   }
 
-  window.waktuSholatNotifications = { activate };
+  async function getStatus() {
+    const notifications = await plugin();
+    const display = await notifications.checkPermissions();
+    const exact = notifications.checkExactNotificationSetting
+      ? await notifications.checkExactNotificationSetting()
+      : { exact_alarm: 'granted' };
+    const pending = await notifications.getPending();
+    return {
+      display: display.display,
+      exact: exact.exact_alarm,
+      pending: pending.notifications.length
+    };
+  }
+
+  async function openExactSettings() {
+    const notifications = await plugin();
+    if (!notifications.changeExactNotificationSetting) {
+      throw new Error('Pengaturan alarm tepat tidak tersedia pada Android ini.');
+    }
+    await notifications.changeExactNotificationSetting();
+  }
+
+  async function disable() {
+    const notifications = await plugin();
+    await notifications.cancelAll();
+  }
+
+  window.waktuSholatNotifications = { activate, getStatus, openExactSettings, disable };
 })();

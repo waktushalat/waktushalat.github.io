@@ -5,10 +5,19 @@ const vm = require('node:vm');
 
 test('menggunakan Capacitor registerPlugin pada Android', async () => {
   let registeredName;
+  let exactSettingsOpened = false;
+  let cancelled = false;
   const notificationProxy = {
     requestPermissions: async () => ({ display: 'granted' }),
+    checkPermissions: async () => ({ display: 'granted' }),
+    checkExactNotificationSetting: async () => ({ exact_alarm: 'granted' }),
     createChannel: async () => {},
     getPending: async () => ({ notifications: [] }),
+    cancelAll: async () => { cancelled = true; },
+    changeExactNotificationSetting: async () => {
+      exactSettingsOpened = true;
+      return { exact_alarm: 'granted' };
+    },
     schedule: async () => {}
   };
   const context = {
@@ -39,5 +48,16 @@ test('menggunakan Capacitor registerPlugin pada Android', async () => {
   );
 
   assert.equal(registeredName, 'LocalNotifications');
-  assert.ok(count > 0);
+  assert.ok(count.count > 0);
+  assert.equal(count.exact, true);
+
+  const status = await context.window.waktuSholatNotifications.getStatus();
+  assert.equal(status.display, 'granted');
+  assert.equal(status.exact, 'granted');
+  assert.equal(status.pending, 0);
+
+  await context.window.waktuSholatNotifications.openExactSettings();
+  await context.window.waktuSholatNotifications.disable();
+  assert.equal(exactSettingsOpened, true);
+  assert.equal(cancelled, true);
 });

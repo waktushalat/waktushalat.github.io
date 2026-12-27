@@ -13,6 +13,9 @@ test('halaman utama memiliki fallback hero dan gaya bersama', () => {
   assert.match(html, /id="pengaturan"/);
   assert.match(html, /id="tema"/);
   assert.match(html, /src="settings\.js"/);
+  assert.match(html, /id="buka-alarm"/);
+  assert.match(html, /id="matikan-notifikasi"/);
+  assert.match(html, /id="notif-detail"/);
   assert.match(css, /--hero:linear-gradient/);
   assert.match(css, /\.countdown-panel:before/);
 });

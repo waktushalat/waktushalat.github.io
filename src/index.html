@@ -128,6 +128,7 @@ p{color:var(--soft);font-size:.85rem}
 <div class="setting-row"><label for="kota">Kota</label><select id="kota"></select></div>
 <div class="setting-actions"><button id="lokasi" type="button">Gunakan lokasi saya</button><p id="lokasi-status" role="status"></p></div>
 <div class="setting-actions"><button id="notifikasi" type="button">Aktifkan notifikasi</button><p id="notif-status" role="status"></p></div>
+<div class="setting-actions"><button id="buka-alarm" type="button">Pengaturan alarm tepat</button><button id="matikan-notifikasi" type="button">Matikan notifikasi</button><p id="notif-detail" role="status"></p></div>
 </dialog>
 <section class="countdown-panel">
 <div class="hero-kicker">Waktu sholat berikutnya</div>
@@ -249,13 +250,27 @@ function tik(){
 }
 const native=!!window.Capacitor?.isNativePlatform?.();
 if(window.Capacitor?.isNativePlatform?.())document.querySelectorAll('a[href$="/"]').forEach(a=>a.setAttribute('href',a.getAttribute('href')+'index.html'));
-if(!native){$('notifikasi').hidden=true;$('notif-status').hidden=true}
+if(!native){
+  ['notifikasi','notif-status','buka-alarm','matikan-notifikasi','notif-detail'].forEach(id=>{$(id).hidden=true});
+}
 function jadwalUlang(){
   let aktif=false;try{aktif=localStorage.notif==='1'}catch{}
   if(!native||!aktif)return;
   const [lat,lon,,tz]=KOTA[sel.value];
   window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz},true)
     .catch(e=>{$('notif-status').textContent=e.message});
+}
+async function refreshNotificationStatus(){
+  if(!native)return;
+  const detail=$('notif-detail');
+  try{
+    const status=await window.waktuSholatNotifications.getStatus();
+    const izin=status.display==='granted'?'aktif':'belum aktif';
+    const alarm=status.exact==='granted'?'tepat':'belum tepat';
+    detail.textContent=`Izin: ${izin} · Alarm: ${alarm} · Jadwal pending: ${status.pending}`;
+  }catch(error){
+    detail.textContent=error.message;
+  }
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)jadwalUlang()});
 sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik();jadwalUlang();syncWidgetCity()};
@@ -266,12 +281,27 @@ $('notifikasi').onclick=async()=>{
   status.textContent='Menjadwalkan notifikasi...';
   try{localStorage.notif='1'}catch{}
   try{
-    const count=await window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz});
-    status.textContent=`${count} notifikasi dijadwalkan untuk 30 hari.`;
+    const result=await window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz});
+    status.textContent=`${result.count} notifikasi dijadwalkan untuk 30 hari.${result.warning?' Alarm dapat terlambat.':''}`;
+    await refreshNotificationStatus();
   }catch(error){
     status.textContent=error.message;
   }
 };
-tik();setInterval(tik,1000);jadwalUlang();syncWidgetCity();
+$('buka-alarm').onclick=async()=>{
+  try{
+    await window.waktuSholatNotifications.openExactSettings();
+    await refreshNotificationStatus();
+  }catch(error){$('notif-detail').textContent=error.message}
+};
+$('matikan-notifikasi').onclick=async()=>{
+  try{
+    await window.waktuSholatNotifications.disable();
+    try{localStorage.removeItem('notif')}catch{}
+    $('notif-status').textContent='Notifikasi dimatikan.';
+    await refreshNotificationStatus();
+  }catch(error){$('notif-detail').textContent=error.message}
+};
+tik();setInterval(tik,1000);jadwalUlang();syncWidgetCity();refreshNotificationStatus();
 if(!native&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>
