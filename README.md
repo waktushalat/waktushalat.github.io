@@ -63,6 +63,11 @@ Contoh:
 Jakarta: [-6.1753, 106.8271, 'Asia/Jakarta', 7]
 ```
 
+## Verifikasi kepemilikan Google
+
+Taruh file HTML verifikasi Google langsung di `src/` dengan nama yang diberikan Google.
+Build akan menyalin seluruh isi `src/`, sehingga file tersebut otomatis masuk ke GitHub Pages.
+
 ## Batas akurasi
 
 - Daftar kota masih terbatas.
