@@ -20,8 +20,14 @@ class WidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED ||
+            intent.action == WidgetUpdater.ACTION_REFRESH_WIDGET
+        ) {
             WidgetUpdater.updateAll(context)
         }
+    }
+
+    override fun onDisabled(context: Context) {
+        WidgetUpdater.cancelScheduledUpdate(context)
     }
 }

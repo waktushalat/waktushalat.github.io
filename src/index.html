@@ -120,24 +120,8 @@ p{color:var(--soft);font-size:.85rem}
 .seo-copy{font-size:.95rem;line-height:1.7}
 .city-list{padding-left:20px}
 </style><link rel="stylesheet" href="style.css"></head><body><main>
-<header class="app-header"><img src="icon.svg" alt=""><div><strong>Waktu Sholat</strong><span>Jadwal sholat Indonesia</span></div><button id="buka-pengaturan" class="settings-button" type="button" aria-label="Buka pengaturan">Pengaturan</button></header>
+<header class="app-header"><img src="icon.svg" alt=""><div><strong>Waktu Sholat</strong><span>Jadwal sholat Indonesia</span></div><a id="buka-pengaturan" class="settings-button" href="settings.html" aria-label="Buka pengaturan">Pengaturan</a></header>
 <h1>Jadwal Sholat Hari Ini untuk Kota di Indonesia</h1>
-<dialog id="pengaturan" class="settings-dialog">
-<div class="settings-heading"><div><h2>Pengaturan</h2><p>Sesuaikan kota, tampilan, dan pengingat.</p></div><button id="tutup-pengaturan" type="button" aria-label="Tutup pengaturan">×</button></div>
-<div class="setting-row"><label for="tema">Tema aplikasi</label><select id="tema"><option value="system">Ikuti sistem</option><option value="light">Terang</option><option value="dark">Gelap</option></select></div>
-<div class="setting-row"><label for="kota">Kota</label><select id="kota"></select></div>
-<div class="setting-actions"><button id="lokasi" type="button">Gunakan lokasi saya</button><p id="lokasi-status" role="status"></p></div>
-<div class="setting-actions"><button id="notifikasi" type="button">Aktifkan notifikasi</button><p id="notif-status" role="status"></p></div>
-<div class="setting-actions"><label>Waktu aktif</label><div class="prayer-toggles">
-<label><input type="checkbox" id="notif-subuh" value="Subuh" checked> Subuh</label>
-<label><input type="checkbox" id="notif-dzuhur" value="Dzuhur" checked> Dzuhur</label>
-<label><input type="checkbox" id="notif-ashar" value="Ashar" checked> Ashar</label>
-<label><input type="checkbox" id="notif-maghrib" value="Maghrib" checked> Maghrib</label>
-<label><input type="checkbox" id="notif-isya" value="Isya" checked> Isya</label>
-</div></div>
-<div class="setting-row"><label for="notif-before">Pengingat sebelum waktu</label><select id="notif-before"><option value="0">Tepat waktu</option><option value="5">5 menit</option><option value="10">10 menit</option><option value="15">15 menit</option></select></div>
-<div class="setting-actions"><button id="buka-alarm" type="button">Pengaturan alarm tepat</button><button id="buka-battery" type="button">Pengaturan baterai</button><button id="matikan-notifikasi" type="button">Matikan notifikasi</button><p id="notif-detail" role="status"></p></div>
-</dialog>
 <section class="countdown-panel">
 <div class="hero-kicker">Waktu sholat berikutnya</div>
 <h2 id="judul">Menuju waktu sholat berikutnya</h2>
@@ -194,12 +178,11 @@ p{color:var(--soft);font-size:.85rem}
 </section>
 <p>Dihitung dengan parameter Kemenag (Subuh 20°, Isya 18°). Versi uji coba: cocokkan dengan jadwal resmi atau masjid setempat.</p>
 <p><a href="metode-hisab.html">Metode hisab</a> · <a href="privacy.html">Kebijakan privasi</a></p>
-</main><script src="cities.js"></script><script src="hijriah.js"></script><script src="hisab.js"></script><script src="notifications.js"></script><script src="settings.js"></script><script>
+</main><script src="cities.js"></script><script src="hijriah.js"></script><script src="hisab.js"></script><script src="notifications.js"></script><script>
 const KOTA=window.KOTA;
-const $=id=>document.getElementById(id),sel=$('kota');
-for(const k in KOTA)sel.add(new Option(k));
-sel.value='Jakarta';
-try{const s=localStorage.kota;if(KOTA[s])sel.value=s}catch{}
+const $=id=>document.getElementById(id);
+let cityName='Jakarta';
+try{const s=localStorage.kota;if(KOTA[s])cityName=s}catch{}
 const WAJIB=['Subuh','Dzuhur','Ashar','Maghrib','Isya'];
 let kunci='';
 let widgetPlugin;
@@ -207,47 +190,22 @@ function syncWidgetCity(){
   if(!window.Capacitor?.isNativePlatform?.())return;
   try{
     widgetPlugin ||= window.Capacitor.registerPlugin('Widget');
-    widgetPlugin.setCity({city:sel.value}).catch(()=>{});
+    widgetPlugin.setCity({city:cityName}).catch(()=>{});
   }catch{}
 }
-function jarak(a,b,c,d){
-  return (a-c)*(a-c)+(b-d)*(b-d);
-}
-function kotaTerdekat(lat,lon){
-  return Object.keys(KOTA).reduce((terdekat,kota)=>{
-    const [kLat,kLon]=KOTA[kota];
-    return jarak(lat,lon,kLat,kLon)<jarak(lat,lon,...KOTA[terdekat].slice(0,2))?kota:terdekat;
-  },Object.keys(KOTA)[0]);
-}
-function gunakanLokasi(){
-  const status=$('lokasi-status');
-  if(!navigator.geolocation){status.textContent='Geolocation tidak didukung browser ini.';return}
-  status.textContent='Mencari lokasi...';
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const kota=kotaTerdekat(pos.coords.latitude,pos.coords.longitude);
-    sel.value=kota;
-    try{localStorage.kota=kota}catch{}
-    status.textContent=`Kota terdekat: ${kota}`;
-    tik();
-    jadwalUlang();
-    syncWidgetCity();
-  },()=>{
-    status.textContent='Lokasi tidak dapat diakses. Pilih kota secara manual.';
-  },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
-}
 function tik(){
-  const [lat,lon,zona,tz]=KOTA[sel.value];
+  const [lat,lon,zona,tz]=KOTA[cityName];
   const n=new Date(Date.now()+tz*36e5),y=n.getUTCFullYear(),m=n.getUTCMonth()+1,d=n.getUTCDate();
   const detik=n.getUTCHours()*3600+n.getUTCMinutes()*60+n.getUTCSeconds();
   const jd=(tgl)=>hitung(y,m,tgl,lat,lon,tz),s=t=>t.slice(0,2)*3600+t.slice(3)*60;
   const h=jd(d);
   let next=WAJIB.find(w=>s(h[w])>detik),sisa=next?s(h[next])-detik:86400-detik+s(jd(d+1).Subuh);
-  document.title=`Jadwal Sholat ${sel.value} Hari Ini`;
-  $('judul').textContent=`Menuju ${next||'Subuh'} di ${sel.value}`;
+  document.title=`Jadwal Sholat ${cityName} Hari Ini`;
+  $('judul').textContent=`Menuju ${next||'Subuh'} di ${cityName}`;
   $('sisa').textContent=[sisa/3600,sisa/60%60,sisa%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
-  $('hero-city').textContent=sel.value;
+  $('hero-city').textContent=cityName;
   $('hero-date').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(n);
-  const k=[sel.value,y,m,d,next].join();
+  const k=[cityName,y,m,d,next].join();
   if(k===kunci)return;kunci=k;
   $('hari').innerHTML=Object.entries(h).map(([a,b])=>`<div class="${a===next?'next':''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('bulan').textContent='Jadwal '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(n);
@@ -258,87 +216,23 @@ function tik(){
 }
 const native=!!window.Capacitor?.isNativePlatform?.();
 if(window.Capacitor?.isNativePlatform?.())document.querySelectorAll('a[href$="/"]').forEach(a=>a.setAttribute('href',a.getAttribute('href')+'index.html'));
-if(!native){
-  ['notifikasi','notif-status','buka-alarm','matikan-notifikasi','notif-detail'].forEach(id=>{$(id).hidden=true});
-}
 function jadwalUlang(){
   let aktif=false;try{aktif=localStorage.notif==='1'}catch{}
   if(!native||!aktif)return;
-  const [lat,lon,,tz]=KOTA[sel.value];
-  window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz},true,notificationOptions())
-    .catch(e=>{$('notif-status').textContent=e.message});
-}
-function notificationOptions(){
-  const enabled=['Subuh','Dzuhur','Ashar','Maghrib','Isya'].filter(name=>{
-    const input=$('notif-'+name.toLowerCase());
-    return input?.checked;
-  });
-  return {enabled,beforeMinutes:Number($('notif-before').value)};
-}
-function loadNotificationOptions(){
+  const [lat,lon,,tz]=KOTA[cityName];
+  let options={enabled:['Subuh','Dzuhur','Ashar','Maghrib','Isya'],beforeMinutes:0};
   try{
     const saved=JSON.parse(localStorage.notifOptions||'null');
-    if(saved?.enabled){
-      ['Subuh','Dzuhur','Ashar','Maghrib','Isya'].forEach(name=>{
-        $('notif-'+name.toLowerCase()).checked=saved.enabled.includes(name);
-      });
-    }
-    if(saved?.beforeMinutes!==undefined)$('notif-before').value=String(saved.beforeMinutes);
+    if(saved)options=saved;
   }catch{}
-}
-function saveNotificationOptions(){
-  try{localStorage.notifOptions=JSON.stringify(notificationOptions())}catch{}
+  window.waktuSholatNotifications.activate(hitung,{name:cityName,lat,lon,offset:tz},true,options)
+    .catch(()=>{});
 }
 async function refreshNotificationStatus(){
   if(!native)return;
-  const detail=$('notif-detail');
-  try{
-    const status=await window.waktuSholatNotifications.getStatus();
-    const izin=status.display==='granted'?'aktif':'belum aktif';
-    const alarm=status.exact==='granted'?'tepat':'belum tepat';
-    detail.textContent=`Izin: ${izin} · Alarm: ${alarm} · Jadwal pending: ${status.pending}`;
-  }catch(error){
-    detail.textContent=error.message;
-  }
+  try{await window.waktuSholatNotifications.getStatus()}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){jadwalUlang();refreshNotificationStatus()}});
-sel.onchange=()=>{try{localStorage.kota=sel.value}catch{}tik();jadwalUlang();syncWidgetCity()};
-$('lokasi').onclick=gunakanLokasi;
-$('notifikasi').onclick=async()=>{
-  const status=$('notif-status');
-  const [lat,lon,zona,tz]=KOTA[sel.value];
-  status.textContent='Menjadwalkan notifikasi...';
-  try{localStorage.notif='1'}catch{}
-  try{
-    saveNotificationOptions();
-    const result=await window.waktuSholatNotifications.activate(hitung,{name:sel.value,lat,lon,offset:tz},false,notificationOptions());
-    status.textContent=`${result.count} notifikasi dijadwalkan untuk 30 hari.${result.warning?' Alarm dapat terlambat.':''}`;
-    await refreshNotificationStatus();
-  }catch(error){
-    status.textContent=error.message;
-  }
-};
-$('buka-alarm').onclick=async()=>{
-  try{
-    await window.waktuSholatNotifications.openExactSettings();
-    await refreshNotificationStatus();
-  }catch(error){$('notif-detail').textContent=error.message}
-};
-$('buka-battery').onclick=async()=>{
-  try{
-    await window.waktuSholatNotifications.openBatterySettings();
-  }catch(error){$('notif-detail').textContent=error.message}
-};
-$('matikan-notifikasi').onclick=async()=>{
-  try{
-    await window.waktuSholatNotifications.disable();
-    try{localStorage.removeItem('notif')}catch{}
-    $('notif-status').textContent='Notifikasi dimatikan.';
-    await refreshNotificationStatus();
-  }catch(error){$('notif-detail').textContent=error.message}
-};
-['notif-subuh','notif-dzuhur','notif-ashar','notif-maghrib','notif-isya','notif-before'].forEach(id=>{$(id).onchange=saveNotificationOptions});
-loadNotificationOptions();
 tik();setInterval(tik,1000);jadwalUlang();syncWidgetCity();refreshNotificationStatus();
 if(!native&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>

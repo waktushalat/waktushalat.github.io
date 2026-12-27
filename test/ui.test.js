@@ -10,15 +10,8 @@ test('halaman utama memiliki fallback hero dan gaya bersama', () => {
   assert.match(html, /<div id="sisa"[^>]*>--:--:--<\/div>/);
   assert.match(html, /<span id="hero-city">Jakarta<\/span>/);
   assert.match(html, /<link rel="stylesheet" href="style\.css">/);
-  assert.match(html, /id="pengaturan"/);
-  assert.match(html, /id="tema"/);
-  assert.match(html, /src="settings\.js"/);
-  assert.match(html, /id="buka-alarm"/);
-  assert.match(html, /id="matikan-notifikasi"/);
-  assert.match(html, /id="notif-detail"/);
-  assert.match(html, /id="notif-subuh"/);
-  assert.match(html, /id="notif-before"/);
-  assert.match(html, /id="buka-battery"/);
+  assert.match(html, /href="settings\.html"/);
+  assert.doesNotMatch(html, /id="pengaturan"/);
   assert.match(css, /--hero:linear-gradient/);
   assert.match(css, /\.countdown-panel:before/);
 });

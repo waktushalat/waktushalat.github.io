@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pengaturan - Waktu Sholat</title>
+  <meta name="description" content="Atur kota, tema, dan pengingat waktu sholat.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#fbf6f0">
+  <link rel="canonical" href="https://waktushalat.github.io/settings.html">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="settings-page">
+  <header class="app-header">
+    <img src="icon.svg" alt="">
+    <div><strong>Waktu Sholat</strong><span>Pengaturan aplikasi</span></div>
+    <a class="settings-button" href="index.html">Kembali</a>
+  </header>
+
+  <h1>Pengaturan</h1>
+  <p class="seo-copy">Sesuaikan kota, tampilan, dan pengingat waktu sholat.</p>
+
+  <section class="content-panel">
+    <h2>Tampilan</h2>
+    <div class="setting-row">
+      <label for="tema">Tema aplikasi</label>
+      <select id="tema">
+        <option value="system">Ikuti sistem</option>
+        <option value="light">Terang</option>
+        <option value="dark">Gelap</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="content-panel">
+    <h2>Kota</h2>
+    <div class="setting-row">
+      <label for="kota">Kota utama</label>
+      <select id="kota"></select>
+    </div>
+    <div class="setting-actions">
+      <button id="lokasi" type="button">Gunakan lokasi saya</button>
+      <p id="lokasi-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="content-panel android-settings">
+    <h2>Notifikasi</h2>
+    <div class="setting-actions">
+      <button id="notifikasi" type="button">Aktifkan notifikasi</button>
+      <p id="notif-status" role="status"></p>
+    </div>
+    <div class="setting-actions">
+      <label>Waktu aktif</label>
+      <div class="prayer-toggles">
+        <label><input type="checkbox" id="notif-subuh" value="Subuh" checked> Subuh</label>
+        <label><input type="checkbox" id="notif-dzuhur" value="Dzuhur" checked> Dzuhur</label>
+        <label><input type="checkbox" id="notif-ashar" value="Ashar" checked> Ashar</label>
+        <label><input type="checkbox" id="notif-maghrib" value="Maghrib" checked> Maghrib</label>
+        <label><input type="checkbox" id="notif-isya" value="Isya" checked> Isya</label>
+      </div>
+    </div>
+    <div class="setting-row">
+      <label for="notif-before">Pengingat sebelum waktu</label>
+      <select id="notif-before">
+        <option value="0">Tepat waktu</option>
+        <option value="5">5 menit</option>
+        <option value="10">10 menit</option>
+        <option value="15">15 menit</option>
+      </select>
+    </div>
+    <div class="setting-actions">
+      <button id="buka-alarm" type="button">Pengaturan alarm tepat</button>
+      <button id="buka-battery" type="button">Pengaturan baterai</button>
+      <button id="matikan-notifikasi" type="button">Matikan notifikasi</button>
+      <p id="notif-detail" role="status"></p>
+    </div>
+  </section>
+
+  <p><a href="index.html">Kembali ke jadwal sholat</a> · <a href="privacy.html">Kebijakan privasi</a></p>
+</main>
+<script src="cities.js"></script>
+<script src="hisab.js"></script>
+<script src="notifications.js"></script>
+<script src="settings.js"></script>
+<script src="settings-page.js"></script>
+</body>
+</html>

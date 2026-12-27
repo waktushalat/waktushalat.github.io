@@ -23,11 +23,11 @@
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <TextView
+        <Chronometer
             android:id="@+id/widget_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="--:--:--"
+            android:format="%s"
             android:textColor="#ffffff"
             android:textSize="14sp"
             android:textStyle="bold" />

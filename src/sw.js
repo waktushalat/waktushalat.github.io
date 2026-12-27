@@ -1,7 +1,8 @@
-const CACHE = 'waktu-sholat-v11';
+const CACHE = 'waktu-sholat-v13';
 const ASSETS = [
   './', './index.html', './cities.js', './hijriah.js', './hisab.js',
-  './notifications.js', './settings.js', './city-page.js', './style.css',
+  './notifications.js', './settings.js', './settings-page.js', './settings.html',
+  './city-page.js', './style.css',
   './manifest.webmanifest', './icon.svg',
   './privacy.html', './metode-hisab.html',
   './jakarta/', './cilacap/', './banda-aceh/', './makassar/', './jayapura/',

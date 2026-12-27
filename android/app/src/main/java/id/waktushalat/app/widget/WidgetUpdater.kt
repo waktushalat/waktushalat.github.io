@@ -1,6 +1,7 @@
 package id.waktushalat.app.widget
 
 import android.app.PendingIntent
+import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -13,6 +14,9 @@ import java.util.Locale
 import java.util.TimeZone
 
 object WidgetUpdater {
+    const val ACTION_REFRESH_WIDGET = "id.waktushalat.app.ACTION_REFRESH_WIDGET"
+    private const val REQUEST_CODE_REFRESH = 21000
+
     fun updateAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(ComponentName(context, WidgetProvider::class.java))
@@ -29,7 +33,6 @@ object WidgetUpdater {
             now.get(Calendar.DAY_OF_MONTH),
             city
         )
-        val currentMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
         val prayers = listOf(
             "Subuh" to schedule.subuh,
             "Dzuhur" to schedule.dzuhur,
@@ -37,17 +40,19 @@ object WidgetUpdater {
             "Maghrib" to schedule.maghrib,
             "Isya" to schedule.isya
         )
-        val next = prayers.firstOrFirstTomorrow(currentMinutes)
-        val remaining = if (next.first == "Subuh" && next.second <= currentMinutes) {
-            1440 - currentMinutes + next.second
-        } else {
-            next.second - currentMinutes
-        }
+        val next = findNextPrayer(prayers, now)
+        val remainingMillis = next.targetMillis - now.timeInMillis
 
         val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
         views.setTextViewText(R.id.widget_city, city.name)
-        views.setTextViewText(R.id.widget_next, "${next.first} · ${minutesToTime(next.second)}")
-        views.setTextViewText(R.id.widget_countdown, formatDuration(remaining))
+        views.setTextViewText(R.id.widget_next, "${next.name} · ${next.time}")
+        views.setChronometer(
+            R.id.widget_countdown,
+            System.currentTimeMillis() + remainingMillis,
+            null,
+            true
+        )
+        views.setChronometerCountDown(R.id.widget_countdown, true)
         views.setTextViewText(R.id.widget_subuh, "Subuh\n${schedule.subuh}")
         views.setTextViewText(R.id.widget_dzuhur, "Dzuhur\n${schedule.dzuhur}")
         views.setTextViewText(R.id.widget_ashar, "Ashar\n${schedule.ashar}")
@@ -65,25 +70,86 @@ object WidgetUpdater {
         )
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         manager.updateAppWidget(widgetId, views)
+        scheduleNextUpdate(context, next.targetMillis)
     }
 
-    private fun List<Pair<String, String>>.firstOrFirstTomorrow(current: Int): Pair<String, Int> {
-        val parsed = map { (name, time) -> name to timeToMinutes(time) }
-        return parsed.firstOrNull { (_, minutes) -> minutes > current }
-            ?: parsed.first()
+    data class NextPrayer(
+        val name: String,
+        val time: String,
+        val targetMillis: Long
+    )
+
+    private fun findNextPrayer(
+        prayers: List<Pair<String, String>>,
+        now: Calendar
+    ): NextPrayer {
+        for ((name, time) in prayers) {
+            val target = Calendar.getInstance(now.timeZone).apply {
+                timeInMillis = now.timeInMillis
+                val parts = time.split(":")
+                set(Calendar.HOUR_OF_DAY, parts[0].toInt())
+                set(Calendar.MINUTE, parts[1].toInt())
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            if (target.timeInMillis > now.timeInMillis) {
+                return NextPrayer(name, time, target.timeInMillis)
+            }
+        }
+        val (name, time) = prayers.first()
+        val target = Calendar.getInstance(now.timeZone).apply {
+            timeInMillis = now.timeInMillis
+            add(Calendar.DAY_OF_YEAR, 1)
+            val parts = time.split(":")
+            set(Calendar.HOUR_OF_DAY, parts[0].toInt())
+            set(Calendar.MINUTE, parts[1].toInt())
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return NextPrayer(name, time, target.timeInMillis)
     }
 
-    private fun timeToMinutes(time: String): Int {
-        val parts = time.split(":")
-        return parts[0].toInt() * 60 + parts[1].toInt()
+    private fun scheduleNextUpdate(context: Context, triggerMillis: Long) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, WidgetProvider::class.java).apply {
+            action = ACTION_REFRESH_WIDGET
+        }
+        val pending = PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_REFRESH,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        manager.cancel(pending)
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
+            manager.canScheduleExactAlarms()
+        ) {
+            manager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerMillis,
+                pending
+            )
+        } else {
+            manager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerMillis,
+                pending
+            )
+        }
     }
 
-    private fun minutesToTime(minutes: Int): String =
-        String.format(Locale.US, "%02d:%02d", minutes / 60, minutes % 60)
-
-    private fun formatDuration(totalMinutes: Int): String {
-        val hours = totalMinutes / 60
-        val minutes = totalMinutes % 60
-        return String.format(Locale.US, "%02d:%02d:00", hours, minutes)
+    fun cancelScheduledUpdate(context: Context) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, WidgetProvider::class.java).apply {
+            action = ACTION_REFRESH_WIDGET
+        }
+        val pending = PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_REFRESH,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        manager.cancel(pending)
+        pending.cancel()
     }
 }
