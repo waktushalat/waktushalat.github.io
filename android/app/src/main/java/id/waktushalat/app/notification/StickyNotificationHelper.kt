@@ -134,7 +134,7 @@ object StickyNotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("${next.name} ${next.time} · ${city.name}")
             .setContentText("Subuh ${schedule.subuh} · Dzuhur ${schedule.dzuhur} · Ashar ${schedule.ashar} · Maghrib ${schedule.maghrib} · Isya ${schedule.isya}")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())

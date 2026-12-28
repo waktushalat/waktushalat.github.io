@@ -57,22 +57,18 @@
 
     <div class="setting-row">
       <div class="setting-info">
-        <label for="notif-sticky">Jadwal selalu aktif</label>
-        <p class="setting-desc">Tampilkan jadwal &amp; hitung mundur sholat di panel notifikasi.</p>
-      </div>
-      <input id="notif-sticky" class="switch" type="checkbox" role="switch">
-    </div>
-
-    <div class="setting-row">
-      <div class="setting-info">
-        <label for="notif-adzan">Pengingat adzan</label>
-        <p class="setting-desc">Kirim notifikasi saat masuk waktu sholat.</p>
+        <label for="notif-adzan">Pengingat sholat</label>
+        <p class="setting-desc">Notifikasi untuk waktu sholat yang dipilih.</p>
       </div>
       <input id="notif-adzan" class="switch" type="checkbox" role="switch">
     </div>
-
+    <div id="alarm-warning" class="setting-actions setting-warning" hidden>
+      <p>Pengingat bisa telat. Izinkan Alarm &amp; pengingat agar tepat waktu.</p>
+      <button id="buka-alarm" class="btn-secondary" type="button">Izinkan</button>
+    </div>
+    <div id="adzan-options">
     <div class="setting-actions">
-      <label>Waktu sholat aktif</label>
+      <label>Ingatkan untuk</label>
       <div class="prayer-toggles">
         <label><input type="checkbox" id="notif-subuh" value="Subuh" checked> Subuh</label>
         <label><input type="checkbox" id="notif-dzuhur" value="Dzuhur" checked> Dzuhur</label>
@@ -84,25 +80,33 @@
 
     <div class="setting-row">
       <div class="setting-info">
-        <label for="notif-before">Pengingat sebelum waktu</label>
-        <p class="setting-desc">Kirim pengingat beberapa menit lebih awal.</p>
+        <label for="notif-before">Waktu pengingat</label>
+        <p class="setting-desc">Saat masuk waktu atau lebih awal.</p>
       </div>
       <select id="notif-before">
         <option value="0">Tepat waktu</option>
-        <option value="5">5 menit</option>
-        <option value="10">10 menit</option>
-        <option value="15">15 menit</option>
+        <option value="5">5 menit sebelum</option>
+        <option value="10">10 menit sebelum</option>
+        <option value="15">15 menit sebelum</option>
       </select>
     </div>
 
-    <div class="setting-actions">
-      <div class="button-group">
-        <button id="buka-alarm" class="btn-secondary" type="button">Alarm tepat</button>
-        <button id="buka-battery" class="btn-secondary" type="button">Izin baterai</button>
-      </div>
-      <p id="notif-status" role="status"></p>
-      <p id="notif-detail" role="status"></p>
     </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="notif-sticky">Jadwal di panel notifikasi</label>
+        <p class="setting-desc">Tampilkan sholat berikutnya dan hitung mundur.</p>
+      </div>
+      <input id="notif-sticky" class="switch" type="checkbox" role="switch">
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Notifikasi sering tidak muncul?</strong>
+        <p class="setting-desc">Kecualikan aplikasi dari penghemat baterai.</p>
+      </div>
+      <button id="buka-battery" class="btn-secondary" type="button">Buka</button>
+    </div>
+    <div class="setting-actions"><p id="notif-status" role="status"></p></div>
   </section>
 
   <p><a href="index.html">Kembali ke jadwal sholat</a> · <a href="privacy.html">Kebijakan privasi</a></p>

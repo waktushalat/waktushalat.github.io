@@ -280,3 +280,8 @@ tr:last-child td{border-bottom:0}
   .setting-row{align-items:center;flex-direction:row;gap:12px}
   .setting-row select{width:auto;min-width:130px;margin-bottom:0}
 }
+
+[hidden]{display:none!important}
+.setting-warning{background:rgba(245,158,11,.14)}
+.setting-warning p{margin:0 0 8px;font-size:13px}
+.setting-actions:has(#notif-status:empty){display:none}

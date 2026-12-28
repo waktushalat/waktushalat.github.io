@@ -58,8 +58,8 @@ object PrayerNotificationScheduler {
 
                 val id = REQUEST_CODE_BASE + day * 10 + index
                 val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
-                    putExtra("title", if (config.beforeMinutes == 0) "Waktu $name" else "$name $config.beforeMinutes menit lagi")
-                    putExtra("body", "$name di ${config.city} pukul $time")
+                    putExtra("title", if (config.beforeMinutes == 0) "Waktu $name telah tiba" else "$name ${config.beforeMinutes} menit lagi")
+                    putExtra("body", "$time · ${config.city} dan sekitarnya")
                     putExtra("id", id)
                 }
                 val pending = PendingIntent.getBroadcast(

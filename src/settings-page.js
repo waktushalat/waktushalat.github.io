@@ -63,7 +63,7 @@
 
   async function scheduleAdzan(auto = false) {
     const status = $('notif-status');
-    status.textContent = 'Menjadwalkan pengingat adzan...';
+    status.textContent = 'Mengaktifkan pengingat...';
     saveOptions();
     try {
       localStorage.notif = '1';
@@ -73,8 +73,7 @@
         auto,
         options()
       );
-      status.textContent =
-        `${result.count} pengingat dijadwalkan untuk 30 hari.${result.warning ? ' Alarm dapat terlambat.' : ''}`;
+      status.textContent = '';
       await refreshStatus();
     } catch (error) {
       if (adzanToggle) adzanToggle.checked = false;
@@ -124,20 +123,25 @@
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   }
 
+  let exactBefore;
   async function refreshStatus() {
     if (!native) return;
+    $('adzan-options').hidden = !adzanToggle.checked;
     try {
       const status = await window.waktuSholatNotifications.getStatus();
-      if (stickyToggle) stickyToggle.checked = !!status.sticky;
-      const permission = status.display === 'granted' ? 'aktif' : 'belum aktif';
-      const exact = status.exact === 'granted' ? 'tepat' : 'belum tepat';
-      const stickyText = status.sticky ? 'aktif' : 'mati';
-      $('notif-detail').textContent =
-        `Izin: ${permission} · Alarm: ${exact} · Selalu aktif: ${stickyText} · Pending: ${status.pending}`;
+      stickyToggle.checked = !!status.sticky;
+      const blocked = status.display !== 'granted' && (adzanToggle.checked || status.sticky);
+      $('alarm-warning').hidden = !adzanToggle.checked || status.exact === 'granted';
+      if (blocked) $('notif-status').textContent = 'Notifikasi diblokir. Aktifkan lewat pengaturan HP.';
+      // Izin alarm baru diberikan: jadwalkan ulang sebagai alarm tepat
+      const granted = exactBefore === 'denied' && status.exact === 'granted';
+      exactBefore = status.exact;
+      if (granted && adzanToggle.checked) await scheduleAdzan(true);
     } catch (error) {
-      $('notif-detail').textContent = error.message;
+      $('notif-status').textContent = error.message;
     }
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStatus(); });
 
   select.addEventListener('change', setCity);
   $('tema').addEventListener('change', syncWidget);
@@ -151,9 +155,7 @@
       await window.waktuSholatNotifications.setSticky(enabled, currentCity());
       if (enabled) localStorage.sticky = '1';
       else localStorage.removeItem('sticky');
-      status.textContent = enabled
-        ? 'Notifikasi jadwal selalu aktif dinyalakan.'
-        : 'Notifikasi jadwal selalu aktif dimatikan.';
+      status.textContent = '';
       await refreshStatus();
     } catch (error) {
       stickyToggle.checked = !enabled;
@@ -168,11 +170,11 @@
       try {
         await window.waktuSholatNotifications.disable();
         localStorage.removeItem('notif');
-        $('notif-status').textContent = 'Pengingat adzan dimatikan.';
+        $('notif-status').textContent = '';
         await refreshStatus();
       } catch (error) {
         adzanToggle.checked = true;
-        $('notif-detail').textContent = error.message;
+        $('notif-status').textContent = error.message;
       }
     }
   });
@@ -182,7 +184,7 @@
       await window.waktuSholatNotifications.openExactSettings();
       await refreshStatus();
     } catch (error) {
-      $('notif-detail').textContent = error.message;
+      $('notif-status').textContent = error.message;
     }
   });
 
@@ -190,7 +192,7 @@
     try {
       await window.waktuSholatNotifications.openBatterySettings();
     } catch (error) {
-      $('notif-detail').textContent = error.message;
+      $('notif-status').textContent = error.message;
     }
   });
 
