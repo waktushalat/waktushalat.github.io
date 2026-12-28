@@ -70,6 +70,7 @@
     <div class="setting-actions">
       <label>Ingatkan untuk</label>
       <div class="prayer-toggles">
+        <label><input type="checkbox" id="notif-imsak" value="Imsak"> Imsak</label>
         <label><input type="checkbox" id="notif-subuh" value="Subuh" checked> Subuh</label>
         <label><input type="checkbox" id="notif-dzuhur" value="Dzuhur" checked> Dzuhur</label>
         <label><input type="checkbox" id="notif-ashar" value="Ashar" checked> Ashar</label>
@@ -98,6 +99,20 @@
         <p class="setting-desc">Tampilkan sholat berikutnya dan hitung mundur.</p>
       </div>
       <input id="notif-sticky" class="switch" type="checkbox" role="switch">
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Suara &amp; getar</strong>
+        <p class="setting-desc">Atur nada pengingat di pengaturan Android.</p>
+      </div>
+      <button id="buka-suara" class="btn-secondary" type="button">Atur</button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Tes notifikasi</strong>
+        <p class="setting-desc" id="notif-next"></p>
+      </div>
+      <button id="tes-notif" class="btn-secondary" type="button">Kirim</button>
     </div>
     <div class="setting-row">
       <div class="setting-info">

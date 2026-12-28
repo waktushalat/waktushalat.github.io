@@ -100,6 +100,31 @@ class PrayerNotificationPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun test(call: PluginCall) {
+        context.sendBroadcast(Intent(context, PrayerAlarmReceiver::class.java).apply {
+            putExtra("title", "Tes notifikasi")
+            putExtra("body", "Pengingat sholat akan tampil seperti ini.")
+            putExtra("id", 29999)
+        })
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun openSoundSettings(call: PluginCall) {
+        PrayerAlarmReceiver.ensureChannel(context)
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, PrayerAlarmReceiver.CHANNEL_ID)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        call.resolve()
+    }
+
+    @PluginMethod
     fun openBatterySettings(call: PluginCall) {
         val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

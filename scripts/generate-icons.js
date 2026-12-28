@@ -15,8 +15,6 @@ const sizes = [
 
 async function generate() {
   const svg = fs.readFileSync(source);
-  // Adaptive icon sudah punya latar sendiri: foreground hanya bulan sabit
-  const foreground = Buffer.from(svg.toString().replace(/<rect width="192" height="192" rx="32"[^>]*\/>/, ''));
 
   for (const size of sizes) {
     const directory = path.join(resDir, `mipmap-${size.density}`);
@@ -32,7 +30,7 @@ async function generate() {
       .png()
       .toFile(path.join(directory, 'ic_launcher_round.png'));
 
-    await sharp(foreground)
+    await sharp(svg)
       .resize(size.foreground, size.foreground)
       .png()
       .toFile(path.join(directory, 'ic_launcher_foreground.png'));

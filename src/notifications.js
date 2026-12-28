@@ -107,7 +107,20 @@
     await native.openBatterySettings();
   }
 
+  async function test() {
+    const notifications = await localPlugin();
+    const permission = await notifications.requestPermissions();
+    if (permission.display !== 'granted') throw new Error('Izin notifikasi belum diberikan.');
+    await (await nativePlugin()).test();
+  }
+
+  async function openSoundSettings() {
+    await (await nativePlugin()).openSoundSettings();
+  }
+
   window.waktuSholatNotifications = {
+    test,
+    openSoundSettings,
     activate,
     getStatus,
     setSticky,

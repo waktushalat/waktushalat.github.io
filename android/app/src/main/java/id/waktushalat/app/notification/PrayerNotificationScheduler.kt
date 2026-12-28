@@ -35,6 +35,7 @@ object PrayerNotificationScheduler {
                 city
             )
             val prayers = listOf(
+                "Imsak" to schedule.imsak,
                 "Subuh" to schedule.subuh,
                 "Dzuhur" to schedule.dzuhur,
                 "Ashar" to schedule.ashar,

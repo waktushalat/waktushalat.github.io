@@ -18,21 +18,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             StickyNotificationHelper.showOrUpdate(context)
             return
         }
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "prayer-times-v2"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                "Waktu Sholat",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Pengingat waktu sholat"
-                enableVibration(true)
-                enableLights(true)
-            }
-            manager.createNotificationChannel(channel)
-        }
-
+        ensureChannel(context)
         val openApp = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -42,7 +28,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             openApp,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, channelId)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle(intent.getStringExtra("title") ?: "Waktu Sholat")
             .setContentText(intent.getStringExtra("body"))
@@ -59,6 +45,20 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         )
         if (NotificationPrefs.isStickyEnabled(context)) {
             StickyNotificationHelper.showOrUpdate(context)
+        }
+    }
+
+    companion object {
+        const val CHANNEL_ID = "prayer-times-v2"
+
+        fun ensureChannel(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val channel = NotificationChannel(CHANNEL_ID, "Waktu Sholat", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Pengingat waktu sholat"
+                enableVibration(true)
+                enableLights(true)
+            }
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
 }

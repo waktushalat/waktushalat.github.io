@@ -5,7 +5,7 @@
   const adzanToggle = $('notif-adzan');
   const stickyToggle = $('notif-sticky');
   const native = !!window.Capacitor?.isNativePlatform?.();
-  const prayerNames = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+  const prayerNames = ['Imsak', 'Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
   let widgetPlugin;
 
   for (const city of Object.keys(KOTA)) select.add(new Option(city));
@@ -123,10 +123,44 @@
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   }
 
+  // Pengingat berikutnya menurut pilihan saat ini
+  function showNext() {
+    const { enabled, beforeMinutes } = options();
+    const city = currentCity();
+    const base = new Date(Date.now() + city.offset * 3600000);
+    let text = 'Belum ada waktu yang dipilih.';
+    for (let i = 0; i < 2 && enabled.length; i++) {
+      const date = new Date(base.getTime() + i * 86400000);
+      const times = hitung(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), city.lat, city.lon, city.offset);
+      const found = enabled.map(name => {
+        const [h, m] = times[name].split(':').map(Number);
+        return { name, at: Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), h, m - beforeMinutes) };
+      }).find(item => item.at > base.getTime());
+      if (found) {
+        text = `Berikutnya: ${found.name}, ${i ? 'besok' : 'hari ini'} ${new Date(found.at).toISOString().slice(11, 16)}`;
+        break;
+      }
+    }
+    $('notif-next').textContent = adzanToggle?.checked ? text : 'Pengingat sholat belum aktif.';
+  }
+  for (const id of ['kota', 'notif-before', 'notif-adzan', ...prayerNames.map(n => `notif-${n.toLowerCase()}`)]) {
+    $(id).addEventListener('change', showNext);
+  }
+  for (const [id, action] of [['buka-suara', 'openSoundSettings'], ['tes-notif', 'test']]) {
+    $(id).addEventListener('click', async () => {
+      try {
+        await window.waktuSholatNotifications[action]();
+      } catch (error) {
+        $('notif-status').textContent = error.message;
+      }
+    });
+  }
+
   let exactBefore;
   async function refreshStatus() {
     if (!native) return;
     $('adzan-options').hidden = !adzanToggle.checked;
+    showNext();
     try {
       const status = await window.waktuSholatNotifications.getStatus();
       stickyToggle.checked = !!status.sticky;
