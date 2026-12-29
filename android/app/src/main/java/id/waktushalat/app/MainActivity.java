@@ -42,6 +42,6 @@ public class MainActivity extends BridgeActivity {
     }
 
     static boolean isMainPage(String path) {
-        return path == null || "/".equals(path) || "/index.html".equals(path);
+        return path == null || "/".equals(path) || "/index.html".equals(path) || "/posisi-matahari.html".equals(path);
     }
 }

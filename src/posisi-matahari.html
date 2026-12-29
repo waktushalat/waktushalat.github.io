@@ -25,7 +25,10 @@
         <span class="solar-brand-mark" aria-hidden="true">☼</span>
         <span><strong>Waktu Sholat</strong><small>Informasi astronomi Matahari</small></span>
       </a>
-      <a class="solar-back" href="./">Jadwal sholat <span aria-hidden="true">↗</span></a>
+      <div class="solar-header-actions">
+        <a id="solar-home-link" class="solar-back" href="./">Jadwal sholat <span aria-hidden="true">↗</span></a>
+        <a class="solar-back" href="settings.html" aria-label="Buka pengaturan">⚙ Pengaturan</a>
+      </div>
     </header>
 
     <div class="sun-day">
@@ -51,6 +54,18 @@
           <button id="solar-gps" class="solar-step-btn" type="button" title="Gunakan GPS perangkat">◎ GPS</button>
         </div>
       </div>
+
+      <section id="solar-prayer-card" class="prayer-card" aria-label="Jadwal sholat hari ini">
+        <div class="prayer-card-head">
+          <div>
+            <span class="solar-eyebrow">JADWAL SHOLAT</span>
+            <h2 id="prayer-next-title">Menuju waktu sholat berikutnya</h2>
+            <p id="prayer-hijriah" class="prayer-hijriah">—</p>
+          </div>
+          <div id="prayer-countdown" class="prayer-countdown" aria-live="polite">--:--:--</div>
+        </div>
+        <div id="prayer-grid" class="prayer-grid"></div>
+      </section>
 
       <section id="sun-card" class="sun-card" aria-label="Matahari pada hari ini" data-ink="light" style="--sky-zenith:rgb(12 18 44);--sky-horizon:rgb(24 32 71);--sky-ink:#ffffff">
         <dl class="readout">
@@ -213,6 +228,9 @@
   </main>
 
   <script src="cities.js"></script>
+  <script src="hijriah.js"></script>
+  <script src="hisab.js"></script>
+  <script src="notifications.js"></script>
   <script src="settings.js"></script>
   <script src="vendor/astronomy.browser.min.js"></script>
   <script src="solar/sun-position.js"></script>

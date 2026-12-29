@@ -216,6 +216,7 @@ function tik(){
     Array.from({length:akhir},(_,i)=>`<tr><td>${i+1}</td>${Object.values(jd(i+1)).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
 }
 const native=!!window.Capacitor?.isNativePlatform?.();
+if(native){location.replace('posisi-matahari.html');}
 if(window.Capacitor?.isNativePlatform?.())document.querySelectorAll('a[href$="/"]').forEach(a=>a.setAttribute('href',a.getAttribute('href')+'index.html'));
 function jadwalUlang(){
   let aktif=false;try{aktif=localStorage.notif==='1'}catch{}

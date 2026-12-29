@@ -1,6 +1,7 @@
 .solar-page{min-height:100vh}
-.solar-shell{width:min(100% - 32px,740px);max-width:740px;margin:0 auto;padding:20px 0 56px}
-.solar-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.solar-shell{width:min(100% - 32px,740px);max-width:740px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 0 max(56px,env(safe-area-inset-bottom))}
+.solar-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.solar-header-actions{display:flex;align-items:center;gap:8px}
 .solar-brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}
 .solar-brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--accent);color:#fff;font-size:25px;box-shadow:0 4px 14px -4px rgba(0,0,0,.22)}
 .solar-brand strong,.solar-brand small{display:block}
@@ -29,6 +30,33 @@
 .sun-day .solar-date-picker-btn input{border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;outline:none;min-width:0}
 .sun-day .solar-city-inline{display:flex;align-items:center;gap:8px;margin-left:auto}
 .sun-day .solar-city-inline select{min-width:0;width:auto;max-width:175px;padding:0 10px}
+
+/* Combined Prayer Schedule Card */
+.prayer-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  margin-top:20px;padding:18px 20px;box-shadow:var(--shadow)
+}
+.prayer-card-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.prayer-card-head h2{margin:4px 0 0;font-size:17px;font-weight:700;color:var(--text)}
+.prayer-hijriah{margin:3px 0 0;font-size:12px;color:var(--text-3)}
+.prayer-countdown{
+  font-size:clamp(26px,6vw,34px);font-weight:300;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;color:var(--primary-text);line-height:1.1
+}
+.prayer-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px
+}
+.prayer-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px 6px;border-radius:12px;background:var(--surface-soft);
+  border:1px solid var(--border);text-align:center
+}
+.prayer-item span{font-size:11px;font-weight:600;color:var(--text-3)}
+.prayer-item b{margin-top:3px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.prayer-item.is-next{
+  background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 45%, transparent)
+}
+.prayer-item.is-next span,.prayer-item.is-next b{color:var(--primary-text)}
 
 /* Main Sky Card (gerhana.id style) */
 .sun-day .sun-card{
@@ -254,6 +282,10 @@
 @media(max-width:620px){
   .sun-day .solar-city-inline{margin-left:0;width:100%}
   .sun-day .solar-city-inline select{flex:1;max-width:none;width:auto;margin-bottom:0}
+  .prayer-card{padding:16px 14px}
+  .prayer-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .prayer-item{padding:8px 4px}
+  .prayer-item b{font-size:13px}
   .sun-day .sun-card{padding:16px 14px 20px}
   .sun-day .readout dd{font-size:16px}
   .sun-day .time-band .pins span{font-size:11px}

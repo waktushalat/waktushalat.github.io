@@ -46,6 +46,94 @@
   let viewRotation = 0;
   let dragMode = null;
   let lastPointer = null;
+  let lastPrayerKey = '';
+  let widgetPlugin = null;
+  const isNative = !!window.Capacitor?.isNativePlatform?.();
+  const WAJIB = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+
+  function tzOffsetHours() {
+    if (CITIES[locationLabel] && Number.isFinite(CITIES[locationLabel][3])) return CITIES[locationLabel][3];
+    return Math.round(-new Date().getTimezoneOffset() / 60);
+  }
+
+  function renderPrayerSchedule() {
+    const grid = $('prayer-grid');
+    if (!grid || typeof window.hitung !== 'function' || !location || !dateInput.value) return;
+    const [y, m, d] = dateInput.value.split('-').map(Number);
+    const offset = tzOffsetHours();
+    const schedule = window.hitung(y, m, d, location.latitude, location.longitude, offset);
+
+    const nowUtc = new Date();
+    const nowLocal = new Date(nowUtc.getTime() + offset * 36e5);
+    const secNow = nowLocal.getUTCHours() * 3600 + nowLocal.getUTCMinutes() * 60 + nowLocal.getUTCSeconds();
+    const toSec = t => Number(t.slice(0, 2)) * 3600 + Number(t.slice(3)) * 60;
+    const todayStr = SolarPosition.getLocalDateString(nowUtc, zone());
+    const isToday = dateInput.value === todayStr;
+
+    let nextPrayer = null;
+    if (isToday) {
+      nextPrayer = WAJIB.find(w => toSec(schedule[w]) > secNow) || null;
+      let rem = nextPrayer ? toSec(schedule[nextPrayer]) - secNow : 86400 - secNow;
+      if (!nextPrayer) {
+        const nextDay = new Date(Date.UTC(y, m - 1, d + 1));
+        const nextSched = window.hitung(
+          nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate(),
+          location.latitude, location.longitude, offset
+        );
+        rem += toSec(nextSched.Subuh);
+        nextPrayer = 'Subuh';
+      }
+      const hh = String(Math.floor(rem / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
+      const ss = String(rem % 60).padStart(2, '0');
+      $('prayer-next-title').textContent = `Menuju ${nextPrayer} (${schedule[nextPrayer]}) · ${locationLabel}`;
+      $('prayer-countdown').textContent = `${hh}:${mm}:${ss}`;
+    } else {
+      $('prayer-next-title').textContent = `Jadwal Sholat · ${locationLabel}`;
+      $('prayer-countdown').textContent = dateInput.value;
+    }
+
+    const key = [dateInput.value, location.latitude, location.longitude, offset, nextPrayer || ''].join('|');
+    if (key === lastPrayerKey) return;
+    lastPrayerKey = key;
+
+    if (typeof window.hijriah === 'function') {
+      try {
+        const hDate = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+        $('prayer-hijriah').textContent = window.hijriah(hDate).label;
+      } catch (_) {
+        $('prayer-hijriah').textContent = '';
+      }
+    }
+
+    grid.innerHTML = Object.entries(schedule).map(([name, time]) => {
+      const cls = isToday && name === nextPrayer ? 'prayer-item is-next' : 'prayer-item';
+      return `<div class="${cls}"><span>${escapeHtml(name)}</span><b>${escapeHtml(time)}</b></div>`;
+    }).join('');
+  }
+
+  function syncAndroidState() {
+    if (!isNative || !location) return;
+    try {
+      widgetPlugin ||= window.Capacitor.registerPlugin('Widget');
+      if (CITIES[locationLabel]) widgetPlugin.setCity({ city: locationLabel }).catch(() => {});
+    } catch (_) {}
+    let aktif = false;
+    try { aktif = localStorage.notif === '1'; } catch (_) {}
+    if (aktif && window.waktuSholatNotifications && typeof window.hitung === 'function') {
+      let options = { enabled: WAJIB, beforeMinutes: 0 };
+      try {
+        const saved = JSON.parse(localStorage.notifOptions || 'null');
+        if (saved) options = saved;
+      } catch (_) {}
+      window.waktuSholatNotifications.activate(
+        window.hitung,
+        { name: locationLabel, lat: location.latitude, lon: location.longitude, offset: tzOffsetHours() },
+        true,
+        options
+      ).catch(() => {});
+    }
+  }
 
   function zone() { return location?.timeZone || 'Asia/Jakarta'; }
   function zoneLabel() { return SolarEventsUI.zoneAbbr(zone()); }
@@ -118,6 +206,8 @@
     refreshDay();
     renderLocation();
     renderUpcomingEvents();
+    renderPrayerSchedule();
+    syncAndroidState();
   }
 
   function setClockToNow() {
@@ -173,6 +263,7 @@
     }
     updatePosition();
     renderDomeOrientation();
+    renderPrayerSchedule();
   }
 
   // Sky color palette interpolation by solar altitude (gerhana.id style)
@@ -764,6 +855,10 @@
   });
 
   $('solar-year').textContent = String(new Date().getFullYear());
+  if (isNative) {
+    const homeLink = $('solar-home-link');
+    if (homeLink) homeLink.hidden = true;
+  }
   buildStaticDomeStructure();
   populateCities();
   setClockToNow();
@@ -771,4 +866,12 @@
   renderLocation();
   renderDomeOrientation();
   setLiveMode(true);
+  renderPrayerSchedule();
+  setInterval(renderPrayerSchedule, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      renderPrayerSchedule();
+      syncAndroidState();
+    }
+  });
 })();
