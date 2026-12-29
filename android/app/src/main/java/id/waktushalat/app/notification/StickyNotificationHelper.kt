@@ -188,13 +188,12 @@ object StickyNotificationHelper {
 
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
         val exactPrayerTrigger = next.targetMillis + 1000L
-        val stepMillis = (intervalMillis / 50L).coerceIn(300_000L, 600_000L)
-        val nextProgressTrigger = now.timeInMillis + stepMillis
-        if (nextProgressTrigger < exactPrayerTrigger) {
-            scheduleRefresh(context, nextProgressTrigger, exact = false)
-        } else {
-            scheduleRefresh(context, exactPrayerTrigger, exact = true)
-        }
+        val (nextProgressTrigger, refreshExact) = calculateRefreshTiming(
+            now.timeInMillis,
+            exactPrayerTrigger,
+            intervalMillis
+        )
+        scheduleRefresh(context, nextProgressTrigger, exact = refreshExact)
     }
 
     internal fun calculateProgress(
@@ -209,16 +208,32 @@ object StickyNotificationHelper {
         val prevParts = prevTime.split(":")
         val prevCal = Calendar.getInstance(now.timeZone).apply {
             timeInMillis = next.targetMillis
-            if (nextIndex == 0) add(Calendar.DAY_OF_YEAR, -1)
             set(Calendar.HOUR_OF_DAY, prevParts[0].toInt())
             set(Calendar.MINUTE, prevParts[1].toInt())
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
+            if (nextIndex == 0) {
+                if (timeInMillis >= next.targetMillis) add(Calendar.DAY_OF_YEAR, -1)
+            }
         }
         val total = (next.targetMillis - prevCal.timeInMillis).coerceAtLeast(1L)
         val elapsed = (now.timeInMillis - prevCal.timeInMillis).coerceIn(0L, total)
         val percent = ((elapsed * 100L) / total).toInt().coerceIn(0, 100)
         return percent to total
+    }
+
+    internal fun calculateRefreshTiming(
+        nowMillis: Long,
+        prayerTriggerMillis: Long,
+        intervalMillis: Long
+    ): Pair<Long, Boolean> {
+        val stepMillis = (intervalMillis / 50L).coerceIn(300_000L, 600_000L)
+        val nextBarTrigger = nowMillis + stepMillis
+        return if (nextBarTrigger < prayerTriggerMillis) {
+            nextBarTrigger to false
+        } else {
+            prayerTriggerMillis to true
+        }
     }
 
     fun cancel(context: Context) {

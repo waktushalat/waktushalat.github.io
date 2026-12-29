@@ -8,6 +8,28 @@ import java.util.TimeZone
 
 class StickyNotificationProgressTest {
     @Test
+    fun refreshesBarBeforePrayerThenSchedulesExactPrayerTrigger() {
+        val now = 1_800_000_000_000L
+        val prayer = now + 4 * 3600_000L
+
+        val (barTrigger, barExact) = StickyNotificationHelper.calculateRefreshTiming(
+            now,
+            prayer + 1_000L,
+            3 * 3600_000L
+        )
+        assertEquals(now + 300_000L, barTrigger)
+        assertEquals(false, barExact)
+
+        val (prayerTrigger, prayerExact) = StickyNotificationHelper.calculateRefreshTiming(
+            prayer - 4_000L,
+            prayer + 1_000L,
+            30 * 60_000L
+        )
+        assertEquals(prayer + 1_000L, prayerTrigger)
+        assertEquals(true, prayerExact)
+    }
+
+    @Test
     fun calculatesExactProgressWithinDayAndAcrossMidnight() {
         val zone = TimeZone.getTimeZone("GMT+07:00")
         val prayers = listOf(
@@ -45,5 +67,19 @@ class StickyNotificationProgressTest {
         val (pctNight50, total9h) = StickyNotificationHelper.calculateProgress(prayers, nextSubuh, at2330)
         assertEquals(50, pctNight50)
         assertEquals(9 * 3600_000L, total9h)
+
+        // Before Subuh: previous Isya is yesterday and Subuh is today.
+        val at0230 = Calendar.getInstance(zone).apply {
+            set(2026, Calendar.DECEMBER, 30, 2, 30, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val nextSubuhToday = WidgetUpdater.findNextPrayer(prayers, at0230)
+        val (pctBeforeSubuh, _) = StickyNotificationHelper.calculateProgress(
+            prayers,
+            nextSubuhToday,
+            at0230,
+            "19:00"
+        )
+        assertEquals(83, pctBeforeSubuh)
     }
 }
