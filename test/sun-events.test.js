@@ -77,3 +77,15 @@ test('formats days-away values using the observer time zone', () => {
 test('validates an impossible calendar date', () => {
   assert.throws(() => SolarPosition.localDateTimeToUtc('2027-02-30', '12:00', 'Asia/Jakarta'), /rentang/);
 });
+
+test('formats horizon directions and Indonesian time zone abbreviations', () => {
+  assert.equal(SolarEventsUI.horizonDirection(111, 'rise'), 'Timur, 21° ke selatan');
+  assert.equal(SolarEventsUI.horizonDirection(75, 'rise'), 'Timur, 15° ke utara');
+  assert.equal(SolarEventsUI.horizonDirection(90, 'rise'), 'Timur tepat');
+  assert.equal(SolarEventsUI.horizonDirection(249, 'set'), 'Barat, 21° ke selatan');
+  assert.equal(SolarEventsUI.horizonDirection(285, 'set'), 'Barat, 15° ke utara');
+  assert.equal(SolarEventsUI.horizonDirection(270, 'set'), 'Barat tepat');
+  assert.equal(SolarEventsUI.zoneAbbr('Asia/Jakarta'), 'WIB');
+  assert.equal(SolarEventsUI.zoneAbbr('Asia/Makassar'), 'WITA');
+  assert.equal(SolarEventsUI.zoneAbbr('Asia/Jayapura'), 'WIT');
+});

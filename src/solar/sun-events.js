@@ -6,6 +6,28 @@
       const names = ['Utara', 'Timur Laut', 'Timur', 'Tenggara', 'Selatan', 'Barat Daya', 'Barat', 'Barat Laut'];
       return names[Math.round((((azimuth % 360) + 360) % 360) / 45) % 8];
     },
+    horizonDirection(azimuth, kind) {
+      if (!Number.isFinite(azimuth)) return '—';
+      const az = ((azimuth % 360) + 360) % 360;
+      if (kind === 'rise') {
+        const diff = az - 90;
+        const deg = Math.round(Math.abs(diff));
+        if (deg === 0) return 'Timur tepat';
+        return `Timur, ${deg}° ke ${diff > 0 ? 'selatan' : 'utara'}`;
+      }
+      const diff = az - 270;
+      const deg = Math.round(Math.abs(diff));
+      if (deg === 0) return 'Barat tepat';
+      return `Barat, ${deg}° ke ${diff < 0 ? 'selatan' : 'utara'}`;
+    },
+    zoneAbbr(timeZone) {
+      const map = {
+        'Asia/Jakarta': 'WIB', 'Asia/Pontianak': 'WIB',
+        'Asia/Makassar': 'WITA', 'Asia/Ujung_Pandang': 'WITA',
+        'Asia/Jayapura': 'WIT'
+      };
+      return map[timeZone] || timeZone || 'WIB';
+    },
     duration(minutes) {
       if (!Number.isFinite(minutes)) return '—';
       return `${Math.floor(minutes / 60)} jam ${minutes % 60} menit`;
