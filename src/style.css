@@ -285,3 +285,10 @@ tr:last-child td{border-bottom:0}
 .setting-warning{background:rgba(245,158,11,.14)}
 .setting-warning p{margin:0 0 8px;font-size:13px}
 .setting-actions:has(#notif-status:empty){display:none}
+
+
+/* Shortcut to the solar astronomy page */
+.solar-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.solar-shortcut a{color:var(--primary-text);font-weight:700;text-decoration:none;font-size:13px}
+.solar-shortcut a:hover{text-decoration:underline}
+.solar-shortcut span{color:var(--text-3);font-size:11px}

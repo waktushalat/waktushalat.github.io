@@ -96,3 +96,18 @@ Build akan menyalin seluruh isi `src/`, sehingga file tersebut otomatis masuk ke
 - Koreksi waktu belum disesuaikan untuk setiap kota.
 - Geolocation memilih kota terdekat dari daftar yang tersedia, bukan koordinat pengguna secara langsung.
 - Jadwal sebaiknya digunakan sebagai perkiraan dan diverifikasi dengan jadwal resmi setempat.
+
+## Posisi Matahari
+
+Halaman astronomi Matahari tersedia di `src/posisi-matahari.html`. Modul ini menggunakan Astronomy Engine 2.1.19 (MIT) untuk menghitung azimuth, altitude, terbit, transit, terbenam, lintasan harian, Bayangan Kiblat harian, Rashdul Kiblat tahunan, Hari Tanpa Bayangan, ekuinoks, dan solstis. Kubah SVG mendukung rotasi arah pandang dengan drag dan penggantian waktu dengan menyeret marker Matahari. Gunakan koordinat GPS aktual atau pilih kota.
+
+Mesin jadwal sholat `src/hisab.js` tidak diganti. Halaman astronomi adalah modul terpisah dan aset library disimpan lokal agar tidak bergantung pada CDN ketika aplikasi berjalan.
+
+Siapkan library browser lokal sebelum menjalankan halaman secara langsung:
+
+```powershell
+npm run prepare:astronomy
+python -m http.server 8000 --directory src
+```
+
+Buka `http://localhost:8000/posisi-matahari.html`. Build Capacitor akan menyiapkan vendor secara otomatis jika belum ada.

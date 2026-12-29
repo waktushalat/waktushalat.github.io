@@ -10,7 +10,8 @@
     "generate:icons": "node scripts/generate-icons.js",
     "build:capacitor": "npm run generate:city-pages && node scripts/build-capacitor.js",
     "cap:sync": "npm run build:capacitor && cap sync android",
-    "android": "npm run build:capacitor && cap sync android && cap open android"
+    "android": "npm run build:capacitor && cap sync android && cap open android",
+    "prepare:astronomy": "node scripts/prepare-astronomy.js"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",

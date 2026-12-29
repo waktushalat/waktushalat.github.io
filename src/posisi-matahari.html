@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1524">
+  <meta name="description" content="Lihat posisi dan lintasan Matahari secara interaktif berdasarkan lokasi dan waktu. Dilengkapi arah terbit, terbenam, bayangan kiblat, dan fenomena Matahari.">
+  <title>Posisi Matahari — Waktu Sholat</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="posisi-matahari.css">
+</head>
+<body class="solar-page">
+  <main class="solar-shell">
+    <header class="solar-header">
+      <a class="solar-brand" href="./" aria-label="Kembali ke Waktu Sholat">
+        <span class="solar-brand-mark" aria-hidden="true">☼</span>
+        <span><strong>Waktu Sholat</strong><small>Informasi astronomi Matahari</small></span>
+      </a>
+      <a class="solar-back" href="./">Jadwal sholat <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section class="solar-intro">
+      <p class="solar-eyebrow">ASTRONOMI LOKAL</p>
+      <h1>Posisi Matahari</h1>
+      <p class="solar-lead">Amati posisi Matahari dari lokasimu. Putar kubah untuk mengubah arah pandang, atau geser Matahari untuk melihat perubahan jam.</p>
+    </section>
+
+    <section class="solar-observer-bar" aria-label="Pengaturan pengamatan">
+      <div class="solar-observer-location">
+        <span class="solar-label">LOKASI PENGAMATAN</span>
+        <strong id="solar-location-name">Jakarta</strong>
+        <small id="solar-coordinates">-6.1753°, 106.8271° · Asia/Jakarta</small>
+      </div>
+      <div class="solar-observer-actions">
+        <label class="visually-hidden" for="solar-city">Pilih kota</label>
+        <select id="solar-city" aria-label="Pilih kota"></select>
+        <button id="solar-gps" class="solar-button solar-button-secondary" type="button">◎ Pakai GPS</button>
+      </div>
+    </section>
+
+    <section class="solar-date-row" aria-label="Tanggal pengamatan">
+      <div class="solar-date-control">
+        <button id="solar-prev-day" class="solar-icon-button" type="button" aria-label="Hari sebelumnya">‹</button>
+        <div><span class="solar-label">TANGGAL PENGAMATAN</span><input id="solar-date" type="date" required></div>
+        <button id="solar-next-day" class="solar-icon-button" type="button" aria-label="Hari berikutnya">›</button>
+      </div>
+      <p id="solar-date-label" class="solar-date-long">—</p>
+    </section>
+
+    <section class="solar-main-card" aria-labelledby="dome-title">
+      <div class="solar-main-card-head">
+        <div><span class="solar-label">PANDANGAN LANGIT</span><h2 id="dome-title">Posisi Matahari</h2></div>
+        <button id="solar-north-reset" class="solar-reset-button" type="button" title="Kembalikan arah utara ke atas">⌖ Utara</button>
+      </div>
+
+      <div class="solar-readout-row">
+        <div><span class="solar-readout-label">PUKUL</span><strong id="solar-time-readout">12:00</strong></div>
+        <div><span class="solar-readout-label">ARAH</span><strong id="solar-direction">—</strong><small id="solar-azimuth">—</small></div>
+        <div><span class="solar-readout-label">TINGGI</span><strong id="solar-altitude">—</strong></div>
+      </div>
+
+      <div class="solar-dome-wrap">
+        <svg id="solar-dome" viewBox="0 0 800 650" role="img" aria-label="Kubah langit interaktif. Geser kubah ke kiri atau kanan untuk memutar arah pandang. Geser penanda Matahari untuk mengubah waktu.">
+          <defs>
+            <radialGradient id="dome-fill" cx="50%" cy="42%" r="68%">
+              <stop offset="0%" stop-color="#1e4664" stop-opacity=".96"></stop>
+              <stop offset="72%" stop-color="#122b43" stop-opacity=".97"></stop>
+              <stop offset="100%" stop-color="#0c1b2c" stop-opacity=".99"></stop>
+            </radialGradient>
+            <linearGradient id="sun-track-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e89f42"></stop>
+              <stop offset="48%" stop-color="#ffd16e"></stop>
+              <stop offset="100%" stop-color="#e89f42"></stop>
+            </linearGradient>
+            <filter id="sun-glow" x="-180%" y="-180%" width="460%" height="460%">
+              <feGaussianBlur stdDeviation="9" result="blur"></feGaussianBlur>
+              <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+            </filter>
+          </defs>
+          <circle id="dome-background" cx="400" cy="320" r="238" fill="url(#dome-fill)" stroke="#52708a" stroke-width="2"></circle>
+          <circle cx="400" cy="320" r="178.5" fill="none" stroke="#7894a9" stroke-opacity=".34" stroke-width="1.4" stroke-dasharray="3 8"></circle>
+          <circle cx="400" cy="320" r="119" fill="none" stroke="#7894a9" stroke-opacity=".31" stroke-width="1.4" stroke-dasharray="3 8"></circle>
+          <circle cx="400" cy="320" r="59.5" fill="none" stroke="#7894a9" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="3 8"></circle>
+          <path d="M400 82V558 M162 320H638 M232 152L568 488 M568 152L232 488" stroke="#7d9bb1" stroke-opacity=".18" stroke-width="1.2" stroke-dasharray="4 9"></path>
+          <text x="400" y="308" class="dome-zenith">ZENIT</text>
+          <text x="400" y="333" class="dome-angle">90°</text>
+          <text x="552" y="191" class="dome-ring-label">30°</text>
+          <text x="505" y="238" class="dome-ring-label">60°</text>
+          <g id="dome-compass-labels">
+            <text id="compass-n" class="dome-compass">U</text>
+            <text id="compass-ne" class="dome-compass">TL</text>
+            <text id="compass-e" class="dome-compass">T</text>
+            <text id="compass-se" class="dome-compass">TG</text>
+            <text id="compass-s" class="dome-compass">S</text>
+            <text id="compass-sw" class="dome-compass">BD</text>
+            <text id="compass-w" class="dome-compass">B</text>
+            <text id="compass-nw" class="dome-compass">BL</text>
+          </g>
+          <path id="sun-path-shadow" d="" fill="none" stroke="#ffbd55" stroke-opacity=".15" stroke-width="15" stroke-linecap="round"></path>
+          <path id="sun-path" d="" fill="none" stroke="url(#sun-track-gradient)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+          <g id="sun-marker" class="sun-marker" tabindex="0" role="slider" aria-label="Geser Matahari untuk mengganti jam" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720">
+            <circle class="sun-hit-area" r="30"></circle>
+            <circle class="sun-halo" r="18"></circle>
+            <circle class="sun-core" r="10.5" filter="url(#sun-glow)"></circle>
+            <path d="M0 -25V-18 M0 18V25 M-25 0H-18 M18 0H25 M-18 -18L-13 -13 M13 13L18 18 M18 -18L13 -13 M-13 13L-18 18" class="sun-rays"></path>
+          </g>
+          <g id="dome-rotation-hint"><text x="400" y="608" text-anchor="middle" class="dome-hint-text">GESER KUBAH KIRI–KANAN UNTUK MEMUTAR</text></g>
+        </svg>
+      </div>
+
+      <div class="solar-interaction-hint"><span>↔ Putar kubah</span><span>☼ Geser Matahari untuk mengganti jam</span></div>
+      <div class="solar-orientation"><span>ARAH PANDANG</span><strong id="solar-orientation-value">Utara di atas</strong></div>
+
+      <div class="solar-condition-line"><span id="solar-condition" class="solar-condition">Di atas ufuk</span><span id="solar-observation-time">—</span></div>
+    </section>
+
+    <section class="solar-timeline-card" aria-label="Garis waktu Matahari">
+      <div class="solar-timeline-events">
+        <div><span>Terbit</span><strong id="solar-sunrise-timeline">—</strong></div>
+        <div><span>Tengah hari</span><strong id="solar-noon-timeline">—</strong></div>
+        <div><span>Terbenam</span><strong id="solar-sunset-timeline">—</strong></div>
+      </div>
+      <div class="solar-time-control">
+        <div class="solar-time-current"><span class="solar-label">WAKTU LOKAL</span><strong id="solar-time-large">12:00</strong></div>
+        <button id="solar-live" class="solar-live-button is-live" type="button">● Waktu sekarang</button>
+      </div>
+      <input id="solar-time" type="range" min="0" max="1439" step="1" value="720" aria-label="Geser untuk mengubah waktu pengamatan" aria-valuetext="12:00">
+      <div class="solar-range-labels"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    </section>
+
+    <section class="solar-detail-grid" aria-label="Ringkasan Matahari">
+      <article class="solar-detail-card"><span>TERBIT</span><strong id="solar-sunrise">—</strong><small>Arah <b id="solar-sunrise-direction">—</b></small></article>
+      <article class="solar-detail-card"><span>TERBENAM</span><strong id="solar-sunset">—</strong><small>Arah <b id="solar-sunset-direction">—</b></small></article>
+      <article class="solar-detail-card"><span>PANJANG HARI</span><strong id="solar-day-length">—</strong><small>Antara terbit dan terbenam</small></article>
+      <article class="solar-detail-card"><span>TINGGI TENGAH HARI</span><strong id="solar-noon-altitude">—</strong><small>Altitude saat transit</small></article>
+    </section>
+
+    <section class="solar-info-card solar-qibla-card" aria-labelledby="qibla-title">
+      <div class="solar-info-heading"><div><span class="solar-label">FENOMENA HARIAN</span><h2 id="qibla-title">Bayangan Kiblat</h2></div><span class="solar-info-icon">⌁</span></div>
+      <p id="solar-qibla-copy">Menghitung waktu ketika bayangan benda tegak mengarah ke kiblat…</p>
+      <div class="solar-qibla-data"><div><span>AZIMUTH KIBLAT</span><strong id="solar-qibla-bearing">—</strong></div><div><span>ARAH BAYANGAN</span><strong id="solar-qibla-shadow">—</strong></div><button id="solar-qibla-jump" class="solar-text-button" type="button" disabled>Lihat di kubah →</button></div>
+    </section>
+
+    <section class="solar-info-card" aria-labelledby="special-title">
+      <div class="solar-info-heading"><div><span class="solar-label">KALENDER ASTRONOMI</span><h2 id="special-title">Hari istimewa berikutnya</h2></div><span class="solar-info-icon">✧</span></div>
+      <div id="solar-special-days" class="solar-special-list"><p>Menghitung fenomena Matahari berikutnya…</p></div>
+    </section>
+
+    <section class="solar-location-note">
+      <div><span class="solar-label">LOKASI PENGAMAT</span><strong id="solar-location-note-title">Jakarta</strong><p id="solar-location-note-copy">Koordinat pusat kota digunakan sebagai titik pengamatan.</p></div>
+      <button id="solar-gps-bottom" class="solar-button solar-button-secondary" type="button">Pakai GPS</button>
+    </section>
+
+    <p id="solar-status" class="solar-status" role="status" aria-live="polite">Menghitung posisi Matahari…</p>
+    <section class="solar-method-note">
+      <h2>Metode perhitungan</h2>
+      <p>Posisi Matahari, koordinat horizontal, waktu terbit dan terbenam, transit, serta fenomena astronomi dihitung di perangkat menggunakan Astronomy Engine 2.1.19. Waktu terbit dan terbenam memperhitungkan jari-jari tampak Matahari dan refraksi atmosfer standar. Kondisi cuaca, tekanan udara, dan halangan horizon bangunan atau pegunungan tidak dimodelkan.</p>
+      <p>Waktu Bayangan Kiblat dihitung saat arah Matahari berlawanan dengan arah kiblat sehingga bayangan benda tegak menunjuk ke arah kiblat. Ini adalah informasi astronomi, bukan pengganti penetapan jadwal resmi. Jadwal sholat utama tetap memakai modul hisab Waktu Sholat yang terpisah.</p>
+    </section>
+    <footer class="solar-footer">Waktu Sholat · <span id="solar-year"></span> · Astronomy Engine (MIT) by Don Cross</footer>
+  </main>
+
+  <script src="cities.js"></script>
+  <script src="vendor/astronomy.browser.min.js"></script>
+  <script src="solar/sun-position.js"></script>
+  <script src="solar/sun-events.js"></script>
+  <script src="solar/sun-dome.js"></script>
+</body>
+</html>
