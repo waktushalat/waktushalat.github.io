@@ -14,19 +14,21 @@
 .sun-day h1{margin:6px 0 0;font-size:clamp(28px,5.2vw,38px);font-weight:700;letter-spacing:-.025em;line-height:1.12}
 .sun-day .when{color:var(--text-2);margin:6px 0 0;font-size:16px}
 
-.steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
-.solar-step-btn,.solar-date-picker-btn,.steps select{
+.sun-day .steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.sun-day .solar-step-btn,.sun-day .solar-date-picker-btn,.sun-day .steps select{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:42px;padding:0 14px;border:1px solid var(--border);border-radius:10px;
-  background:var(--surface-soft);color:var(--text);font:inherit;font-size:14px;font-weight:500;cursor:pointer
+  height:40px;min-height:40px;margin:0;padding:0 13px;
+  border:1px solid var(--border-strong);border-radius:11px;
+  background:var(--surface-soft);color:var(--text);
+  font:inherit;font-size:13px;font-weight:600;box-shadow:none;cursor:pointer
 }
-.solar-step-btn:hover,.solar-date-picker-btn:hover{background:var(--border)}
-.solar-step-btn{min-width:44px}
-.solar-date-picker-btn{padding:0 12px}
-.solar-date-picker-btn .calendar-icon{width:18px;height:18px;flex:none;color:var(--text-2)}
-.solar-date-picker-btn input{border:0;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:500;cursor:pointer;outline:none}
-.solar-city-inline{display:flex;align-items:center;gap:8px;margin-left:auto}
-.solar-city-inline select{max-width:170px;padding:0 10px}
+.sun-day .solar-step-btn:hover,.sun-day .solar-date-picker-btn:hover{background:var(--border);filter:none}
+.sun-day .solar-step-btn{min-width:42px}
+.sun-day .solar-date-picker-btn{padding:0 11px}
+.sun-day .solar-date-picker-btn .calendar-icon{width:17px;height:17px;flex:none;color:var(--text-2)}
+.sun-day .solar-date-picker-btn input{border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;outline:none;min-width:0}
+.sun-day .solar-city-inline{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sun-day .solar-city-inline select{min-width:0;width:auto;max-width:175px;padding:0 10px}
 
 /* Main Sky Card (gerhana.id style) */
 .sun-day .sun-card{
@@ -62,23 +64,23 @@
 }
 
 .sun-day .readout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.65fr);gap:12px;margin:0}
-.sun-day .readout>div{min-width:0}
-.sun-day .readout dt{color:var(--ink-2);font-size:13px;font-weight:500}
-.sun-day .readout dd{margin:2px 0 0;font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sun-day .readout>div{display:block;min-width:0;padding:0;border:0;border-radius:0}
+.sun-day .readout dt{display:block;color:var(--ink-2);font-size:13px;font-weight:500}
+.sun-day .readout dd{display:block;margin:2px 0 0;color:var(--ink);font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sun-day .readout .readout-sub{font-size:12px;font-weight:500;color:var(--ink-2)}
 
-.sun-day .sky-dome{display:grid;justify-items:center;margin-top:8px;position:relative}
-.sun-day .sky-dome .corner{position:absolute;top:4px;right:0;display:flex;gap:6px;z-index:2}
-.solar-corner-btn{
-  min-height:34px;padding:0 12px;border-radius:999px;
+.sun-day .sky-dome{display:grid;justify-items:center;margin-top:12px;padding-top:38px;position:relative}
+.sun-day .sky-dome .corner{position:absolute;top:0;right:0;display:flex;gap:6px;z-index:2}
+.sun-day .solar-corner-btn{
+  min-height:32px;margin:0;padding:0 12px;border-radius:999px;
   border:1px solid var(--ink-3);
   background:color-mix(in srgb, var(--sky-zenith) 70%, #fff);
-  color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer
+  color:var(--ink);font:inherit;font-size:12px;font-weight:600;box-shadow:none;cursor:pointer
 }
-.sun-card[data-ink=light] .solar-corner-btn{
+.sun-day .sun-card[data-ink=light] .solar-corner-btn{
   background:color-mix(in srgb, var(--sky-zenith) 82%, #000)
 }
-.solar-corner-btn.is-live{border-color:var(--path)}
+.sun-day .solar-corner-btn.is-live{border-color:var(--path)}
 
 .sun-day .sky-dome svg{
   width:100%;max-width:440px;height:auto;display:block;
@@ -142,9 +144,10 @@
 
 /* 2-Column Detail Rows inside Sun Card */
 .sun-day .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;margin:18px 0 0}
-.sun-day .rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
-.sun-day .rows dt{min-width:0;color:var(--ink-2);font-size:14px}
-.sun-day .rows dd{margin:0;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:16px;font-weight:550}
+.sun-day .rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);border-radius:0}
+.sun-day .rows>div:last-child{border-bottom:1px solid var(--line)}
+.sun-day .rows dt{min-width:0;color:var(--ink-2);font-size:14px;font-weight:500}
+.sun-day .rows dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:16px;font-weight:550}
 
 /* Qibla Card */
 .sun-day .qibla-card{
@@ -249,10 +252,12 @@
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 @media(max-width:620px){
-  .solar-city-inline{margin-left:0;width:100%}
-  .solar-city-inline select{flex:1;max-width:none}
+  .sun-day .solar-city-inline{margin-left:0;width:100%}
+  .sun-day .solar-city-inline select{flex:1;max-width:none;width:auto;margin-bottom:0}
   .sun-day .sun-card{padding:16px 14px 20px}
-  .sun-day .readout dd{font-size:17px}
+  .sun-day .readout dd{font-size:16px}
+  .sun-day .time-band .pins span{font-size:11px}
+  .sun-day .time-band .pins b{font-size:13px}
   .sun-day .rows{grid-template-columns:1fr}
   .sun-day .qibla-card{flex-direction:column}
   .sun-day .place{flex-direction:column;align-items:flex-start}
