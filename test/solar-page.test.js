@@ -1,0 +1,31 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '../src/posisi-matahari.html'), 'utf8');
+const controller = fs.readFileSync(path.join(__dirname, '../src/solar/sun-dome.js'), 'utf8');
+
+test('loads the local astronomy bundle before the solar modules', () => {
+  const vendor = html.indexOf('src="vendor/astronomy.browser.min.js"');
+  const adapter = html.indexOf('src="solar/sun-position.js"');
+  const events = html.indexOf('src="solar/sun-events.js"');
+  const view = html.indexOf('src="solar/sun-dome.js"');
+  assert.ok(vendor >= 0 && vendor < adapter && adapter < events && events < view);
+  assert.doesNotMatch(html, /<script[^>]+src="https?:/i);
+});
+
+test('provides the interactive dome, date, timeline, GPS and event panels', () => {
+  for (const id of [
+    'solar-dome', 'sun-marker', 'sun-path', 'solar-date', 'solar-time',
+    'solar-gps', 'solar-gps-bottom', 'solar-qibla-jump', 'solar-special-days'
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing ${id}`);
+  }
+  assert.match(html, /role="slider"/);
+  assert.match(controller, /addEventListener\('pointerdown'/);
+  assert.match(controller, /addEventListener\('pointermove'/);
+  assert.match(controller, /ArrowRight/);
+});

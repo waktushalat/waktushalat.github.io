@@ -26,8 +26,8 @@ object NotificationPrefs {
     fun save(context: Context, config: Config) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(CITY, config.city)
-            .putFloat(LATITUDE, config.latitude.toFloat())
-            .putFloat(LONGITUDE, config.longitude.toFloat())
+            .putString("latitude_exact", config.latitude.toString())
+            .putString("longitude_exact", config.longitude.toString())
             .putInt(OFFSET, config.offset)
             .putString(ENABLED, JSONArray(config.enabled.toList()).toString())
             .putInt(BEFORE, config.beforeMinutes)
@@ -44,8 +44,8 @@ object NotificationPrefs {
         }
         return Config(
             city,
-            prefs.getFloat(LATITUDE, 0f).toDouble(),
-            prefs.getFloat(LONGITUDE, 0f).toDouble(),
+            prefs.getString("latitude_exact", null)?.toDouble() ?: prefs.getFloat(LATITUDE, 0f).toDouble(),
+            prefs.getString("longitude_exact", null)?.toDouble() ?: prefs.getFloat(LONGITUDE, 0f).toDouble(),
             prefs.getInt(OFFSET, 7),
             enabled,
             prefs.getInt(BEFORE, 0)
