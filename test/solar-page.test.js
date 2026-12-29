@@ -29,3 +29,13 @@ test('provides the interactive dome, date, timeline, GPS and event panels', () =
   assert.match(controller, /addEventListener\('pointermove'/);
   assert.match(controller, /ArrowRight/);
 });
+
+test('includes canonical and social metadata for the solar page', () => {
+  assert.match(html, /rel="canonical" href="https:\/\/waktushalat\.github\.io\/posisi-matahari\.html"/);
+  assert.match(html, /property="og:url" content="https:\/\/waktushalat\.github\.io\/posisi-matahari\.html"/);
+});
+
+test('includes the solar page in the sitemap', () => {
+  const sitemap = fs.readFileSync(path.join(__dirname, '../src/sitemap.xml'), 'utf8');
+  assert.match(sitemap, /https:\/\/waktushalat\.github\.io\/posisi-matahari\.html/);
+});
