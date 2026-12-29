@@ -104,6 +104,7 @@ function generateSitemap(sourceDir) {
     { loc: 'https://waktushalat.github.io/', priority: '1.0' },
     { loc: 'https://waktushalat.github.io/privacy.html', priority: '0.3' },
     { loc: 'https://waktushalat.github.io/metode-hisab.html', priority: '0.6' },
+    { loc: 'https://waktushalat.github.io/posisi-matahari.html', priority: '0.7' },
     ...CITIES.map(city => ({
       loc: `https://waktushalat.github.io/${city.slug}/`,
       priority: '0.8'

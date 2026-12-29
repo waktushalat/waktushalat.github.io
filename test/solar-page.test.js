@@ -13,6 +13,7 @@ test('loads the local astronomy bundle before the solar modules', () => {
   const adapter = html.indexOf('src="solar/sun-position.js"');
   const events = html.indexOf('src="solar/sun-events.js"');
   const view = html.indexOf('src="solar/sun-dome.js"');
+  assert.ok(html.indexOf('src="settings.js"') >= 0);
   assert.ok(vendor >= 0 && vendor < adapter && adapter < events && events < view);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/i);
 });
