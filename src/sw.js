@@ -1,4 +1,4 @@
-const CACHE = 'waktu-sholat-v15';
+const CACHE = 'waktu-sholat-v16';
 const ASSETS = [
   './', './index.html', './cities.js', './hijriah.js', './hisab.js',
   './notifications.js', './settings.js', './settings-page.js', './settings.html',
