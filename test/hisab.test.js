@@ -28,3 +28,9 @@ test('menghasilkan semua waktu untuk akhir bulan dan tahun kabisat', () => {
     }
   }
 });
+
+test('menolak parameter tanggal dan koordinat yang tidak valid', () => {
+  assert.throws(() => hitung(2027, 2, 30, -6.1753, 106.8271, 7), /tanggal/i);
+  assert.throws(() => hitung(2026, 12, 27, 91, 106.8271, 7), /rentang/i);
+  assert.throws(() => hitung(2026, 12, 27, -6.1753, 181, 7), /rentang/i);
+});

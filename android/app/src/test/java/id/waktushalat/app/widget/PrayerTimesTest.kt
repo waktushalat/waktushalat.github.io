@@ -22,4 +22,24 @@ class PrayerTimesTest {
         assertEquals("18:12", schedule.maghrib)
         assertEquals("19:27", schedule.isya)
     }
+
+    @Test
+    fun rejectsInvalidCalendarAndCoordinates() {
+        try {
+            PrayerTimes.calculate(2027, 2, 29, CityData.get("Jakarta"))
+            throw AssertionError("Invalid date should fail")
+        } catch (_: IllegalArgumentException) {
+        }
+
+        try {
+            PrayerTimes.calculate(
+                2026,
+                12,
+                27,
+                City("Invalid", -91.0, 106.8271, 7)
+            )
+            throw AssertionError("Invalid coordinates should fail")
+        } catch (_: IllegalArgumentException) {
+        }
+    }
 }

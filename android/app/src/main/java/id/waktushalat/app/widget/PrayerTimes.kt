@@ -72,6 +72,21 @@ object PrayerTimes {
     }
 
     fun calculate(year: Int, month: Int, day: Int, city: City): PrayerSchedule {
+        require(year in 1..9999 && month in 1..12 && day in 1..31) {
+            "Tanggal jadwal sholat tidak valid"
+        }
+        val dateCheck = GregorianCalendar(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(year, month - 1, day)
+        }
+        require(
+            dateCheck.get(Calendar.YEAR) == year &&
+                dateCheck.get(Calendar.MONTH) == month - 1 &&
+                dateCheck.get(Calendar.DAY_OF_MONTH) == day
+        ) { "Tanggal jadwal sholat tidak valid" }
+        require(city.latitude in -90.0..90.0 && city.longitude in -180.0..180.0) {
+            "Koordinat lokasi tidak valid"
+        }
         val jd0 = julianDay(year, month, day, city.offset)
 
         fun noon(t: Double): Double =
@@ -88,7 +103,8 @@ object PrayerTimes {
                     ) / (
                     cosDegrees(city.latitude) * cosDegrees(solar.declination)
                     )
-                t = noon(t) + direction * acos(c) / R / 15.0
+                require(c.isFinite()) { "Posisi Matahari tidak valid untuk lokasi ini" }
+                t = noon(t) + direction * acos(c.coerceIn(-1.0, 1.0)) / R / 15.0
             }
             return t
         }

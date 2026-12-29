@@ -11,6 +11,18 @@ function matahari(jd) {
   return { dek: Math.asin(sin(e) * sin(L)) / R, eqt };
 }
 function hitung(y, m, d, lat, lon, tz) {
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d) ||
+      m < 1 || m > 12 || d < 1 || d > 31 ||
+      !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+      !Number.isFinite(lon) || lon < -180 || lon > 180 ||
+      !Number.isFinite(tz)) {
+    throw new RangeError('Parameter jadwal sholat berada di luar rentang.');
+  }
+  const dateCheck = new Date(Date.UTC(y, m - 1, d));
+  if (dateCheck.getUTCFullYear() !== y || dateCheck.getUTCMonth() !== m - 1 ||
+      dateCheck.getUTCDate() !== d) {
+    throw new RangeError('Tanggal jadwal sholat tidak valid.');
+  }
   const jd0 = Date.UTC(y, m - 1, d) / 86400000 + 2440587.5 - tz / 24;
   const noon = t => 12 + tz - lon / 15 - matahari(jd0 + t / 24).eqt;
   const pada = (alt, arah, t) => {
@@ -18,7 +30,8 @@ function hitung(y, m, d, lat, lon, tz) {
       const { dek } = matahari(jd0 + t / 24);
       const a = typeof alt === 'function' ? alt(dek) : alt;
       const c = (sin(a) - sin(lat) * sin(dek)) / (cos(lat) * cos(dek));
-      t = noon(t) + arah * Math.acos(c) / R / 15;
+      if (!Number.isFinite(c)) throw new RangeError('Posisi Matahari tidak valid untuk lokasi ini.');
+      t = noon(t) + arah * Math.acos(Math.max(-1, Math.min(1, c))) / R / 15;
     }
     return t;
   };

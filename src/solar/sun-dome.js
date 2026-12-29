@@ -53,7 +53,18 @@
 
   function tzOffsetHours() {
     if (CITIES[locationLabel] && Number.isFinite(CITIES[locationLabel][3])) return CITIES[locationLabel][3];
-    return Math.round(-new Date().getTimezoneOffset() / 60);
+    if (!location?.timeZone) return Math.round(-new Date().getTimezoneOffset() / 60);
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: location.timeZone,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(now);
+    const values = Object.create(null);
+    for (const part of parts) if (part.type !== 'literal') values[part.type] = Number(part.value);
+    const representedUtc = Date.UTC(values.year, values.month - 1, values.day, values.hour, values.minute, values.second);
+    return Math.round((representedUtc - Math.floor(now.getTime() / 1000) * 1000) / 36e5);
   }
 
   function renderPrayerSchedule() {
@@ -63,31 +74,39 @@
     const offset = tzOffsetHours();
     const schedule = window.hitung(y, m, d, location.latitude, location.longitude, offset);
 
+    const todayStr = SolarPosition.getLocalDateString(new Date(), zone());
+    const isToday = dateInput.value === todayStr;
+    if (!isToday) {
+      if ($('judul')) $('judul').textContent = `Jadwal sholat · ${locationLabel}`;
+      if ($('sisa')) $('sisa').textContent = '--:--:--';
+    }
+
     const nowUtc = new Date();
     const nowLocal = new Date(nowUtc.getTime() + offset * 36e5);
     const secNow = nowLocal.getUTCHours() * 3600 + nowLocal.getUTCMinutes() * 60 + nowLocal.getUTCSeconds();
     const toSec = t => Number(t.slice(0, 2)) * 3600 + Number(t.slice(3)) * 60;
-    const todayStr = SolarPosition.getLocalDateString(nowUtc, zone());
-    const isToday = dateInput.value === todayStr;
 
     const [ty, tm, td] = todayStr.split('-').map(Number);
     const today = window.hitung(ty, tm, td, location.latitude, location.longitude, offset);
-    let nextPrayer = WAJIB.find(w => toSec(today[w]) > secNow) || null;
-    let rem = nextPrayer ? toSec(today[nextPrayer]) - secNow : 86400 - secNow;
-    let nextTime = nextPrayer && today[nextPrayer];
-    if (!nextPrayer) {
-      const nextDay = new Date(Date.UTC(ty, tm - 1, td + 1));
-      const nextSched = window.hitung(
-        nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate(),
-        location.latitude, location.longitude, offset
-      );
-      rem += toSec(nextSched.Subuh);
-      nextPrayer = 'Subuh';
-      nextTime = nextSched.Subuh;
+    let nextPrayer = null;
+    if (isToday) {
+      nextPrayer = WAJIB.find(w => toSec(today[w]) > secNow) || null;
+      let rem = nextPrayer ? toSec(today[nextPrayer]) - secNow : 86400 - secNow;
+      let nextTime = nextPrayer && today[nextPrayer];
+      if (!nextPrayer) {
+        const nextDay = new Date(Date.UTC(ty, tm - 1, td + 1));
+        const nextSched = window.hitung(
+          nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate(),
+          location.latitude, location.longitude, offset
+        );
+        rem += toSec(nextSched.Subuh);
+        nextPrayer = 'Subuh';
+        nextTime = nextSched.Subuh;
+      }
+      if ($('judul')) $('judul').textContent = `Menuju ${nextPrayer} (${nextTime}) · ${locationLabel}`;
+      if ($('sisa')) $('sisa').textContent = [rem / 3600, rem % 3600 / 60, rem % 60]
+        .map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
     }
-    if ($('judul')) $('judul').textContent = `Menuju ${nextPrayer} (${nextTime}) · ${locationLabel}`;
-    if ($('sisa')) $('sisa').textContent = [rem / 3600, rem % 3600 / 60, rem % 60]
-      .map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
     if ($('hero-city')) $('hero-city').textContent = locationLabel;
 
     const key = [dateInput.value, location.latitude, location.longitude, offset, nextPrayer || ''].join('|');
@@ -683,6 +702,7 @@
       refreshDay();
       renderLocation();
       renderUpcomingEvents();
+      renderPrayerSchedule();
     }, error => {
       const messages = {
         1: 'Izin lokasi ditolak. Aktifkan izin lokasi atau pilih kota.',

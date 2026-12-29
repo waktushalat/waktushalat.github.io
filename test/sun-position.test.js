@@ -48,6 +48,17 @@ test('rejects invalid coordinates', () => {
   delete globalThis.Astronomy;
 });
 
+test('rejects invalid selected dates', () => {
+  assert.throws(
+    () => SolarPosition.localDateTimeToUtc('2027-13-01', '12:30', 'Asia/Jakarta'),
+    /rentang/
+  );
+  assert.throws(
+    () => SolarPosition.localDateTimeToUtc('2027-02-29', '12:30', 'Asia/Jakarta'),
+    /rentang/
+  );
+});
+
 test('calculates horizontal sun coordinates through Astronomy Engine API', () => {
   globalThis.Astronomy = {
     Body: { Sun: 'Sun' },

@@ -10,6 +10,9 @@ test('halaman pengaturan terpisah memuat kontrol kota dan notifikasi', () => {
   assert.match(html, /id="kota"/);
   assert.match(html, /id="notif-subuh"/);
   assert.match(html, /id="buka-battery"/);
+  assert.match(html, /bar kemajuan/);
+  assert.match(html, /hemat baterai/);
+  assert.match(html, /Alarm &amp; pengingat/);
   assert.match(html, /src="settings-page\.js"/);
   assert.match(script, /window\.KOTA/);
   assert.match(script, /waktuSholatNotifications\.activate/);

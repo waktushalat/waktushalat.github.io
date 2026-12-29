@@ -40,6 +40,15 @@ class StickyNotificationProgressTest {
             "Isya" to "19:00"
         )
 
+        // Exactly at the next prayer must stay clamped at 100%.
+        val at1500 = Calendar.getInstance(zone).apply {
+            set(2026, Calendar.DECEMBER, 29, 15, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val nextAsharExact = WidgetUpdater.NextPrayer("Ashar", "15:00", at1500.timeInMillis)
+        val (pct100AtAshar, _) = StickyNotificationHelper.calculateProgress(prayers, nextAsharExact, at1500)
+        assertEquals(100, pct100AtAshar)
+
         // Exact start of Dzuhur->Ashar (12:00) = 0%
         val atDzuhur = Calendar.getInstance(zone).apply {
             set(2026, Calendar.DECEMBER, 29, 12, 0, 0)

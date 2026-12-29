@@ -206,6 +206,8 @@ object StickyNotificationHelper {
         val prevIndex = if (nextIndex == 0) prayers.lastIndex else nextIndex - 1
         val prevTime = prevTimeOverride ?: prayers[prevIndex].second
         val prevParts = prevTime.split(":")
+        // Build the previous boundary from the next target, then move it one day back
+        // for Subuh. This keeps Isya->Subuh accurate through midnight.
         val prevCal = Calendar.getInstance(now.timeZone).apply {
             timeInMillis = next.targetMillis
             set(Calendar.HOUR_OF_DAY, prevParts[0].toInt())
@@ -213,7 +215,9 @@ object StickyNotificationHelper {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
             if (nextIndex == 0) {
-                if (timeInMillis >= next.targetMillis) add(Calendar.DAY_OF_YEAR, -1)
+                if (timeInMillis >= next.targetMillis) {
+                    add(Calendar.DAY_OF_YEAR, -1)
+                }
             }
         }
         val total = (next.targetMillis - prevCal.timeInMillis).coerceAtLeast(1L)
@@ -227,6 +231,8 @@ object StickyNotificationHelper {
         prayerTriggerMillis: Long,
         intervalMillis: Long
     ): Pair<Long, Boolean> {
+        // 2% of an interval balances bar accuracy and battery use. Android alarms
+        // are deliberately at least 5 minutes apart and never more than 10 minutes.
         val stepMillis = (intervalMillis / 50L).coerceIn(300_000L, 600_000L)
         val nextBarTrigger = nowMillis + stepMillis
         return if (nextBarTrigger < prayerTriggerMillis) {
@@ -273,7 +279,7 @@ object StickyNotificationHelper {
         } else if (exact) {
             alarmManager.setExactAndAllowWhileIdle(type, triggerMillis, pending)
         } else {
-            alarmManager.setExact(type, triggerMillis, pending)
+            alarmManager.set(type, triggerMillis, pending)
         }
     }
 }
