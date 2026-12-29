@@ -69,9 +69,46 @@ object StickyNotificationHelper {
             "Maghrib" to schedule.maghrib,
             "Isya" to schedule.isya
         )
-        val next = WidgetUpdater.findNextPrayer(prayers, now)
+        val rawNext = WidgetUpdater.findNextPrayer(prayers, now)
+        val isAfterIsya = rawNext.name == "Subuh" && rawNext.targetMillis > now.timeInMillis &&
+            Calendar.getInstance(zone).apply { timeInMillis = rawNext.targetMillis }
+                .get(Calendar.DAY_OF_YEAR) != now.get(Calendar.DAY_OF_YEAR)
+        val next = if (isAfterIsya) {
+            val tomorrow = Calendar.getInstance(zone).apply {
+                timeInMillis = now.timeInMillis
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+            val tomorrowSchedule = PrayerTimes.calculate(
+                tomorrow.get(Calendar.YEAR),
+                tomorrow.get(Calendar.MONTH) + 1,
+                tomorrow.get(Calendar.DAY_OF_MONTH),
+                city
+            )
+            val parts = tomorrowSchedule.subuh.split(":")
+            tomorrow.set(Calendar.HOUR_OF_DAY, parts[0].toInt())
+            tomorrow.set(Calendar.MINUTE, parts[1].toInt())
+            tomorrow.set(Calendar.SECOND, 0)
+            tomorrow.set(Calendar.MILLISECOND, 0)
+            WidgetUpdater.NextPrayer("Subuh", tomorrowSchedule.subuh, tomorrow.timeInMillis)
+        } else {
+            rawNext
+        }
+        val prevIsyaOverride = if (next.name == "Subuh" && !isAfterIsya) {
+            val yesterday = Calendar.getInstance(zone).apply {
+                timeInMillis = now.timeInMillis
+                add(Calendar.DAY_OF_YEAR, -1)
+            }
+            PrayerTimes.calculate(
+                yesterday.get(Calendar.YEAR),
+                yesterday.get(Calendar.MONTH) + 1,
+                yesterday.get(Calendar.DAY_OF_MONTH),
+                city
+            ).isya
+        } else {
+            null
+        }
         val remainingMillis = (next.targetMillis - now.timeInMillis).coerceAtLeast(0L)
-        val progress = calculateProgress(prayers, next, now)
+        val (progress, intervalMillis) = calculateProgress(prayers, next, now, prevIsyaOverride)
 
         val dark = (context.resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -150,17 +187,26 @@ object StickyNotificationHelper {
             .build()
 
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-        scheduleRefresh(context, next.targetMillis + 1000L)
+        val exactPrayerTrigger = next.targetMillis + 1000L
+        val stepMillis = (intervalMillis / 50L).coerceIn(60_000L, 180_000L)
+        val nextProgressTrigger = now.timeInMillis + stepMillis
+        if (nextProgressTrigger < exactPrayerTrigger) {
+            scheduleRefresh(context, nextProgressTrigger, exact = false)
+        } else {
+            scheduleRefresh(context, exactPrayerTrigger, exact = true)
+        }
     }
 
-    private fun calculateProgress(
+    internal fun calculateProgress(
         prayers: List<Pair<String, String>>,
         next: WidgetUpdater.NextPrayer,
-        now: Calendar
-    ): Int {
+        now: Calendar,
+        prevTimeOverride: String? = null
+    ): Pair<Int, Long> {
         val nextIndex = prayers.indexOfFirst { it.first == next.name }.coerceAtLeast(0)
         val prevIndex = if (nextIndex == 0) prayers.lastIndex else nextIndex - 1
-        val prevParts = prayers[prevIndex].second.split(":")
+        val prevTime = prevTimeOverride ?: prayers[prevIndex].second
+        val prevParts = prevTime.split(":")
         val prevCal = Calendar.getInstance(now.timeZone).apply {
             timeInMillis = next.targetMillis
             if (nextIndex == 0) add(Calendar.DAY_OF_YEAR, -1)
@@ -171,7 +217,8 @@ object StickyNotificationHelper {
         }
         val total = (next.targetMillis - prevCal.timeInMillis).coerceAtLeast(1L)
         val elapsed = (now.timeInMillis - prevCal.timeInMillis).coerceIn(0L, total)
-        return ((elapsed * 100L) / total).toInt().coerceIn(4, 100)
+        val percent = ((elapsed * 100L) / total).toInt().coerceIn(0, 100)
+        return percent to total
     }
 
     fun cancel(context: Context) {
@@ -190,7 +237,7 @@ object StickyNotificationHelper {
         pending.cancel()
     }
 
-    private fun scheduleRefresh(context: Context, triggerMillis: Long) {
+    private fun scheduleRefresh(context: Context, triggerMillis: Long, exact: Boolean) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
             action = ACTION_REFRESH_STICKY
@@ -202,7 +249,7 @@ object StickyNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         alarmManager.cancel(pending)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
+        if (exact && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms())) {
             alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pending)
         } else {
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pending)

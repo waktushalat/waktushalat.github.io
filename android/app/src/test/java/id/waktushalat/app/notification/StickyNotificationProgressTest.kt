@@ -1,0 +1,49 @@
+package id.waktushalat.app.notification
+
+import id.waktushalat.app.widget.WidgetUpdater
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.util.Calendar
+import java.util.TimeZone
+
+class StickyNotificationProgressTest {
+    @Test
+    fun calculatesExactProgressWithinDayAndAcrossMidnight() {
+        val zone = TimeZone.getTimeZone("GMT+07:00")
+        val prayers = listOf(
+            "Subuh" to "04:00",
+            "Dzuhur" to "12:00",
+            "Ashar" to "15:00",
+            "Maghrib" to "18:00",
+            "Isya" to "19:00"
+        )
+
+        // Exact start of Dzuhur->Ashar (12:00) = 0%
+        val atDzuhur = Calendar.getInstance(zone).apply {
+            set(2026, Calendar.DECEMBER, 29, 12, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val nextAshar = WidgetUpdater.findNextPrayer(prayers, atDzuhur)
+        val (pct0, total3h) = StickyNotificationHelper.calculateProgress(prayers, nextAshar, atDzuhur)
+        assertEquals(0, pct0)
+        assertEquals(3 * 3600_000L, total3h)
+
+        // Halfway between Dzuhur (12:00) and Ashar (15:00) at 13:30 = 50%
+        val at1330 = Calendar.getInstance(zone).apply {
+            set(2026, Calendar.DECEMBER, 29, 13, 30, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val (pct50, _) = StickyNotificationHelper.calculateProgress(prayers, nextAshar, at1330)
+        assertEquals(50, pct50)
+
+        // Across midnight: Isya 19:00 -> Subuh 04:00 (9h), at 23:30 = 50%
+        val at2330 = Calendar.getInstance(zone).apply {
+            set(2026, Calendar.DECEMBER, 29, 23, 30, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val nextSubuh = WidgetUpdater.findNextPrayer(prayers, at2330)
+        val (pctNight50, total9h) = StickyNotificationHelper.calculateProgress(prayers, nextSubuh, at2330)
+        assertEquals(50, pctNight50)
+        assertEquals(9 * 3600_000L, total9h)
+    }
+}
