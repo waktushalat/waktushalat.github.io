@@ -42,7 +42,12 @@
 <body class="method-page">
 <main>
   <h1>Metode Hisab &amp; Astronomi</h1>
-  <p>Halaman ini menjelaskan bagaimana Waktu Sholat menghitung perkiraan jadwal sholat dan posisi Matahari secara lokal di perangkat. Jadwal ini merupakan perkiraan dan tidak menggantikan pengumuman resmi pemerintah atau masjid setempat.</p>
+  <p>Halaman ini menjelaskan dua perhitungan yang bekerja secara terpisah di Waktu Sholat:</p>
+  <ul>
+    <li><strong>Hisab</strong> menghasilkan jadwal sholat beserta Imsak dan koreksi ihtiyat.</li>
+    <li><strong>Astronomi</strong> menghasilkan posisi Matahari, lintasan harian, bayangan kiblat, serta fenomena Matahari.</li>
+  </ul>
+  <p>Keduanya merupakan perkiraan dan tidak menggantikan jadwal resmi atau pengumuman pemerintah serta masjid setempat.</p>
 
   <h2>1. Hisab Jadwal Sholat</h2>
   <table>
@@ -60,12 +65,13 @@
   </table>
 
   <h2>Ihtiyat dan pembulatan</h2>
-  <p>Waktu Subuh, Dhuha, Ashar, Maghrib, dan Isya dibulatkan ke atas ke menit penuh lalu ditambah ihtiyat 2 menit, sedangkan Dzuhur ditambah 3 menit. Khusus Terbit, waktu dibulatkan ke bawah lalu dikurangi 3 menit sebagai pengaman berakhirnya waktu Subuh.</p>
+  <p>Waktu Subuh, Dhuha, Ashar, Maghrib, dan Isya dibulatkan ke atas ke menit penuh lalu ditambah ihtiyat 2 menit. Dzuhur dibulatkan ke atas ke menit penuh dan ditambah ihtiyat 3 menit. Khusus Terbit, waktu dibulatkan ke bawah lalu dikurangi 3 menit; koreksi ini diterapkan pada jadwal sholat dan tidak diterapkan pada modul astronomi.</p>
 
   <h2>2. Astronomi Matahari &amp; Bayangan Kiblat</h2>
-  <p>Kubah langit, koordinat horizontal (azimuth &amp; ketinggian), lintasan harian, waktu terbit/terbenam astronomis, transit tengah hari, bayangan kiblat, dan kalender fenomena Matahari dihitung menggunakan <strong>Astronomy Engine 2.1.19</strong> (MIT) langsung di perangkat.</p>
+  <p>Kubah langit, koordinat horizontal (azimuth dan ketinggian), lintasan harian, waktu terbit/terbenam astronomis, transit Matahari, bayangan kiblat, dan kalender fenomena dihitung secara terpisah menggunakan <strong>Astronomy Engine 2.1.19</strong> (MIT) langsung di perangkat. Modul ini tidak mengubah atau menghitung ulang waktu jadwal sholat.</p>
   <ul>
-    <li><strong>Terbit &amp; terbenam astronomis</strong> dihitung pada ketinggian −0,833° (memperhitungkan jari-jari tampak Matahari dan refraksi atmosfer standar) <em>tanpa</em> pengurangan ihtiyat −3 menit, sehingga nilainya berbeda sekitar 3–4 menit dari waktu Terbit pada jadwal sholat.</li>
+    <li><strong>Terbit dan terbenam astronomis</strong> dihitung pada ketinggian −0,833° dengan memperhitungkan jari-jari tampak Matahari serta refraksi atmosfer standar. Hasil ini <em>tidak</em> diberi koreksi −3 menit atau ihtiyat lain yang dipakai kartu jadwal.</li>
+    <li><strong>Transit Matahari</strong> adalah waktu Matahari mencapai titik tengah lintasannya. Nilainya tidak ditambah ihtiyat 3 menit yang diterapkan pada Dzuhur dalam jadwal hisab.</li>
     <li><strong>Bayangan kiblat harian</strong> dihitung saat azimuth Matahari berlawanan (180°) dengan arah kiblat ke Ka'bah (21,4225° LU, 39,8262° BT), sehingga bayangan benda tegak mengarah ke kiblat.</li>
   </ul>
 
