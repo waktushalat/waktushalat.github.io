@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '../src/posisi-matahari.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../src/index.html'), 'utf8');
 const controller = fs.readFileSync(path.join(__dirname, '../src/solar/sun-dome.js'), 'utf8');
 
 test('loads the local astronomy bundle before the solar modules', () => {
@@ -31,12 +31,13 @@ test('provides the interactive dome, date, timeline, GPS and event panels', () =
   assert.match(controller, /ArrowRight/);
 });
 
-test('includes canonical and social metadata for the solar page', () => {
-  assert.match(html, /rel="canonical" href="https:\/\/waktushalat\.github\.io\/posisi-matahari\.html"/);
-  assert.match(html, /property="og:url" content="https:\/\/waktushalat\.github\.io\/posisi-matahari\.html"/);
+test('includes canonical and social metadata on the unified home page', () => {
+  assert.match(html, /rel="canonical" href="https:\/\/waktushalat\.github\.io\/"/);
+  assert.match(html, /property="og:url" content="https:\/\/waktushalat\.github\.io\/"/);
+  assert.equal(fs.existsSync(path.join(__dirname, '../src/posisi-matahari.html')), false);
 });
 
-test('includes the solar page in the sitemap', () => {
+test('excludes standalone posisi-matahari.html from the sitemap', () => {
   const sitemap = fs.readFileSync(path.join(__dirname, '../src/sitemap.xml'), 'utf8');
-  assert.match(sitemap, /https:\/\/waktushalat\.github\.io\/posisi-matahari\.html/);
+  assert.doesNotMatch(sitemap, /posisi-matahari\.html/);
 });
