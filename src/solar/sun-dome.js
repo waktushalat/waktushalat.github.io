@@ -885,7 +885,7 @@
 
   $('solar-year').textContent = String(new Date().getFullYear());
   if (isNative) {
-    for (const id of ['solar-special-section', 'web-monthly-section', 'web-seo-section', 'web-faq-section']) {
+    for (const id of ['solar-special-section', 'web-monthly-section', 'web-faq-section']) {
       const el = $(id);
       if (el) el.hidden = true;
     }
