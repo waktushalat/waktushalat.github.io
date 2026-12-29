@@ -118,20 +118,6 @@
       const cls = isToday && name === nextPrayer ? 'prayer-item is-next' : 'prayer-item';
       return `<div class="${cls}"><span>${escapeHtml(name)}</span><b>${escapeHtml(time)}</b></div>`;
     }).join('');
-
-    const tabel = $('tabel');
-    const bulan = $('bulan');
-    if (!isNative && tabel && bulan) {
-      const monthDate = new Date(Date.UTC(y, m - 1, 1));
-      bulan.textContent = 'Jadwal ' + new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(monthDate);
-      const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
-      const keys = Object.keys(schedule);
-      tabel.innerHTML = '<tr><th>Tgl</th>' + keys.map(k => `<th>${escapeHtml(k)}</th>`).join('') + '</tr>' +
-        Array.from({ length: lastDay }, (_, i) => {
-          const row = window.hitung(y, m, i + 1, location.latitude, location.longitude, offset);
-          return `<tr><td>${i + 1}</td>${Object.values(row).map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>`;
-        }).join('');
-    }
   }
 
   function syncAndroidState() {
@@ -885,7 +871,7 @@
 
   $('solar-year').textContent = String(new Date().getFullYear());
   if (isNative) {
-    for (const id of ['solar-special-section', 'web-monthly-section', 'web-faq-section']) {
+    for (const id of ['solar-special-section', 'web-faq-section']) {
       const el = $(id);
       if (el) el.hidden = true;
     }

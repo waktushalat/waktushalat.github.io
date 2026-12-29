@@ -41,27 +41,36 @@
 </head>
 <body class="method-page">
 <main>
-  <h1>Metode Hisab Jadwal Sholat</h1>
-  <p>Halaman ini menjelaskan cara Waktu Sholat menghitung perkiraan waktu sholat. Jadwal tidak menggantikan pengumuman resmi pemerintah atau masjid setempat.</p>
+  <h1>Metode Hisab &amp; Astronomi</h1>
+  <p>Halaman ini menjelaskan bagaimana Waktu Sholat menghitung perkiraan jadwal sholat dan posisi Matahari secara lokal di perangkat. Jadwal ini merupakan perkiraan dan tidak menggantikan pengumuman resmi pemerintah atau masjid setempat.</p>
 
-  <h2>Parameter utama</h2>
+  <h2>1. Hisab Jadwal Sholat</h2>
   <table>
     <thead><tr><th>Waktu</th><th>Parameter</th></tr></thead>
     <tbody>
-      <tr><td>Subuh</td><td>Ketinggian matahari -20 derajat</td></tr>
-      <tr><td>Terbit</td><td>Ketinggian matahari -0.833 derajat</td></tr>
-      <tr><td>Dzuhur</td><td>Transit matahari, ditambah ihtiyat</td></tr>
-      <tr><td>Ashar</td><td>Bayangan benda sama dengan panjang benda ditambah tinggi benda</td></tr>
-      <tr><td>Maghrib</td><td>Ketinggian matahari -0.833 derajat</td></tr>
-      <tr><td>Isya</td><td>Ketinggian matahari -18 derajat</td></tr>
+      <tr><td>Imsak</td><td>10 menit sebelum Subuh</td></tr>
+      <tr><td>Subuh</td><td>Ketinggian Matahari −20° (ihtiyat +2 menit)</td></tr>
+      <tr><td>Terbit</td><td>Ketinggian Matahari −0,833° (dibulatkan ke bawah, lalu −3 menit)</td></tr>
+      <tr><td>Dhuha</td><td>Ketinggian Matahari +4,5° (ihtiyat +2 menit)</td></tr>
+      <tr><td>Dzuhur</td><td>Transit Matahari (ihtiyat +3 menit)</td></tr>
+      <tr><td>Ashar</td><td>Panjang bayangan sama dengan tinggi benda ditambah panjang bayangan saat tengah hari (Syafi'i, ihtiyat +2 menit)</td></tr>
+      <tr><td>Maghrib</td><td>Ketinggian Matahari −0,833° (ihtiyat +2 menit)</td></tr>
+      <tr><td>Isya</td><td>Ketinggian Matahari −18° (ihtiyat +2 menit)</td></tr>
     </tbody>
   </table>
 
   <h2>Ihtiyat dan pembulatan</h2>
-  <p>Waktu Subuh, Dhuha, Ashar, Maghrib, dan Isya memakai ihtiyat 2 menit, sedangkan Dzuhur 3 menit. Terbit menggunakan koreksi khusus. Waktu dibulatkan ke atas ke menit penuh, kecuali Terbit yang dibulatkan ke bawah lalu dikurangi 3 menit. Imsak adalah 10 menit sebelum Subuh.</p>
+  <p>Waktu Subuh, Dhuha, Ashar, Maghrib, dan Isya dibulatkan ke atas ke menit penuh lalu ditambah ihtiyat 2 menit, sedangkan Dzuhur ditambah 3 menit. Khusus Terbit, waktu dibulatkan ke bawah lalu dikurangi 3 menit sebagai pengaman berakhirnya waktu Subuh.</p>
+
+  <h2>2. Astronomi Matahari &amp; Bayangan Kiblat</h2>
+  <p>Kubah langit, koordinat horizontal (azimuth &amp; ketinggian), lintasan harian, waktu terbit/terbenam astronomis, transit tengah hari, bayangan kiblat, dan kalender fenomena Matahari dihitung menggunakan <strong>Astronomy Engine 2.1.19</strong> (MIT) langsung di perangkat.</p>
+  <ul>
+    <li><strong>Terbit &amp; terbenam astronomis</strong> dihitung pada ketinggian −0,833° (memperhitungkan jari-jari tampak Matahari dan refraksi atmosfer standar) <em>tanpa</em> pengurangan ihtiyat −3 menit, sehingga nilainya berbeda sekitar 3–4 menit dari waktu Terbit pada jadwal sholat.</li>
+    <li><strong>Bayangan kiblat harian</strong> dihitung saat azimuth Matahari berlawanan (180°) dengan arah kiblat ke Ka'bah (21,4225° LU, 39,8262° BT), sehingga bayangan benda tegak mengarah ke kiblat.</li>
+  </ul>
 
   <h2>Koordinat dan zona waktu</h2>
-  <p>Setiap kota menyimpan koordinat lintang, bujur, zona IANA, dan offset UTC pada <code>src/cities.js</code>. Geolocation memilih kota terdekat dari daftar yang tersedia, bukan menghitung posisi pengguna secara langsung.</p>
+  <p>Daftar kota memakai koordinat pusat kota dan zona waktu pada <code>src/cities.js</code>. Jika Anda menekan tombol <strong>Pakai GPS</strong>, aplikasi menghitung jadwal sholat dan posisi Matahari langsung menggunakan koordinat GPS perangkat Anda.</p>
 
   <h2>Batas akurasi</h2>
   <ul>
