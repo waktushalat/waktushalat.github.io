@@ -26,12 +26,12 @@ function hitung(y, m, d, lat, lon, tz) {
   const menit = (t, koreksi, atas = true) => (atas ? Math.ceil : Math.floor)(t * 60) + koreksi;
   const subuh = menit(pada(-20, -1, 5), 2);
   const w = {
-    Imsak: subuh - 10, Subuh: subuh,
+    Imsak: subuh - 11, Subuh: subuh,
     Terbit: menit(pada(-0.833, -1, 6), -3, false),
     Dhuha: menit(pada(4.5, -1, 6), 2),
     Dzuhur: menit(noon(12), 3),
     Ashar: menit(pada(ashar, 1, 15), 2),
-    Maghrib: menit(pada(-0.833, 1, 18), 2),
+    Maghrib: menit(pada(-0.833, 1, 18), 3),
     Isya: menit(pada(-18, 1, 19), 2),
   };
   for (const k in w) w[k] = String(Math.floor(w[k] / 60)).padStart(2, '0') + ':' + String(w[k] % 60).padStart(2, '0');

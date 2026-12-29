@@ -14,12 +14,13 @@ object PrayerNotificationScheduler {
     const val REQUEST_CODE_BASE = 30000
     const private val DAYS = 30
 
+    @Synchronized
     fun schedule(context: Context, config: NotificationPrefs.Config): Int {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancel(context)
 
         val city = City(config.city, config.latitude, config.longitude, config.offset)
-        val zone = TimeZone.getTimeZone("GMT%+03d:00".format(config.offset))
+        val zone = TimeZone.getTimeZone("GMT%+03d:00".format(java.util.Locale.US, config.offset))
         val now = Calendar.getInstance(zone)
         var count = 0
 
@@ -94,6 +95,7 @@ object PrayerNotificationScheduler {
         return count
     }
 
+    @Synchronized
     fun cancel(context: Context) {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         for (id in REQUEST_CODE_BASE until REQUEST_CODE_BASE + DAYS * 10) {
@@ -110,6 +112,7 @@ object PrayerNotificationScheduler {
         NotificationPrefs.setPending(context, 0)
     }
 
+    @Synchronized
     fun disable(context: Context) {
         cancel(context)
         NotificationRenewWorker.cancel(context)

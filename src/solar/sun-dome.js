@@ -70,36 +70,25 @@
     const todayStr = SolarPosition.getLocalDateString(nowUtc, zone());
     const isToday = dateInput.value === todayStr;
 
-    let nextPrayer = null;
-    if (isToday) {
-      nextPrayer = WAJIB.find(w => toSec(schedule[w]) > secNow) || null;
-      let rem = nextPrayer ? toSec(schedule[nextPrayer]) - secNow : 86400 - secNow;
-      if (!nextPrayer) {
-        const nextDay = new Date(Date.UTC(y, m - 1, d + 1));
-        const nextSched = window.hitung(
-          nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate(),
-          location.latitude, location.longitude, offset
-        );
-        rem += toSec(nextSched.Subuh);
-        nextPrayer = 'Subuh';
-      }
-      const hh = String(Math.floor(rem / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
-      const ss = String(rem % 60).padStart(2, '0');
-      const judulEl = $('judul');
-      const sisaEl = $('sisa');
-      const heroCityEl = $('hero-city');
-      if (judulEl) judulEl.textContent = `Menuju ${nextPrayer} (${schedule[nextPrayer]}) · ${locationLabel}`;
-      if (sisaEl) sisaEl.textContent = `${hh}:${mm}:${ss}`;
-      if (heroCityEl) heroCityEl.textContent = locationLabel;
-    } else {
-      const judulEl = $('judul');
-      const sisaEl = $('sisa');
-      const heroCityEl = $('hero-city');
-      if (judulEl) judulEl.textContent = `Jadwal Sholat · ${locationLabel}`;
-      if (sisaEl) sisaEl.textContent = dateInput.value;
-      if (heroCityEl) heroCityEl.textContent = locationLabel;
+    const [ty, tm, td] = todayStr.split('-').map(Number);
+    const today = window.hitung(ty, tm, td, location.latitude, location.longitude, offset);
+    let nextPrayer = WAJIB.find(w => toSec(today[w]) > secNow) || null;
+    let rem = nextPrayer ? toSec(today[nextPrayer]) - secNow : 86400 - secNow;
+    let nextTime = nextPrayer && today[nextPrayer];
+    if (!nextPrayer) {
+      const nextDay = new Date(Date.UTC(ty, tm - 1, td + 1));
+      const nextSched = window.hitung(
+        nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate(),
+        location.latitude, location.longitude, offset
+      );
+      rem += toSec(nextSched.Subuh);
+      nextPrayer = 'Subuh';
+      nextTime = nextSched.Subuh;
     }
+    if ($('judul')) $('judul').textContent = `Menuju ${nextPrayer} (${nextTime}) · ${locationLabel}`;
+    if ($('sisa')) $('sisa').textContent = [rem / 3600, rem % 3600 / 60, rem % 60]
+      .map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
+    if ($('hero-city')) $('hero-city').textContent = locationLabel;
 
     const key = [dateInput.value, location.latitude, location.longitude, offset, nextPrayer || ''].join('|');
     if (key === lastPrayerKey) return;
@@ -121,7 +110,7 @@
   }
 
   function syncAndroidState() {
-    if (!isNative || !location) return;
+    if (!isNative || !location || !CITIES[locationLabel]) return;
     try {
       widgetPlugin ||= window.Capacitor.registerPlugin('Widget');
       if (CITIES[locationLabel]) widgetPlugin.setCity({ city: locationLabel }).catch(() => {});

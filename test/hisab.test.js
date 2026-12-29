@@ -6,13 +6,13 @@ test('menghasilkan jadwal Jakarta dengan format waktu yang valid', () => {
   const jadwal = hitung(2026, 12, 27, -6.1753, 106.8271, 7);
 
   assert.deepEqual(jadwal, {
-    Imsak: '04:06',
+    Imsak: '04:05',
     Subuh: '04:16',
     Terbit: '05:36',
     Dhuha: '06:05',
     Dzuhur: '11:57',
     Ashar: '15:23',
-    Maghrib: '18:11',
+    Maghrib: '18:12',
     Isya: '19:27'
   });
 });

@@ -109,12 +109,12 @@ object PrayerTimes {
         }
 
         val subuh = minute(atAltitude({ -20.0 }, -1.0, 5.0), 2)
-        val imsak = subuh - 10
+        val imsak = subuh - 11
         val terbit = minute(atAltitude({ -0.833 }, -1.0, 6.0), -3, false)
         val dhuha = minute(atAltitude({ 4.5 }, -1.0, 6.0), 2)
         val dzuhur = minute(noon(12.0), 3)
         val asharTime = minute(atAltitude(::ashar, 1.0, 15.0), 2)
-        val maghrib = minute(atAltitude({ -0.833 }, 1.0, 18.0), 2)
+        val maghrib = minute(atAltitude({ -0.833 }, 1.0, 18.0), 3)
         val isya = minute(atAltitude({ -18.0 }, 1.0, 19.0), 2)
 
         return PrayerSchedule(

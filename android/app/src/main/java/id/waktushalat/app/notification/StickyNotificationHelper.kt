@@ -188,7 +188,7 @@ object StickyNotificationHelper {
 
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
         val exactPrayerTrigger = next.targetMillis + 1000L
-        val stepMillis = (intervalMillis / 50L).coerceIn(60_000L, 180_000L)
+        val stepMillis = (intervalMillis / 50L).coerceIn(300_000L, 600_000L)
         val nextProgressTrigger = now.timeInMillis + stepMillis
         if (nextProgressTrigger < exactPrayerTrigger) {
             scheduleRefresh(context, nextProgressTrigger, exact = false)
@@ -249,10 +249,16 @@ object StickyNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         alarmManager.cancel(pending)
-        if (exact && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms())) {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pending)
+        // Waktu sholat boleh membangunkan HP; pembaruan bar tidak (hemat baterai)
+        val type = if (exact) AlarmManager.RTC_WAKEUP else AlarmManager.RTC
+        val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            alarmManager.canScheduleExactAlarms()
+        if (!exactAllowed) {
+            alarmManager.setAndAllowWhileIdle(type, triggerMillis, pending)
+        } else if (exact) {
+            alarmManager.setExactAndAllowWhileIdle(type, triggerMillis, pending)
         } else {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pending)
+            alarmManager.setExact(type, triggerMillis, pending)
         }
     }
 }

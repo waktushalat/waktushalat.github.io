@@ -1,7 +1,6 @@
 package id.waktushalat.app.notification
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -22,9 +21,7 @@ class NotificationRenewWorker(context: Context, params: WorkerParameters) :
         private const val UNIQUE_WORK = "prayer-notification-renew"
 
         fun enqueue(context: Context) {
-            val request = PeriodicWorkRequestBuilder<NotificationRenewWorker>(12, TimeUnit.HOURS)
-                .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
-                .build()
+            val request = PeriodicWorkRequestBuilder<NotificationRenewWorker>(12, TimeUnit.HOURS).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 UNIQUE_WORK,
                 ExistingPeriodicWorkPolicy.UPDATE,
