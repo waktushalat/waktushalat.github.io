@@ -7,6 +7,13 @@ import java.util.TimeZone
 
 class WidgetUpdaterTest {
     @Test
+    fun countdownMatchesPanelRounding() {
+        assertEquals(30L, WidgetUpdater.countdownSeconds(29_001L))
+        assertEquals(29L, WidgetUpdater.countdownSeconds(29_000L))
+        assertEquals(0L, WidgetUpdater.countdownSeconds(-500L))
+    }
+
+    @Test
     fun findsNextPrayerAndTomorrowSubuh() {
         val zone = TimeZone.getTimeZone("GMT+07:00")
         val now = Calendar.getInstance(zone).apply {

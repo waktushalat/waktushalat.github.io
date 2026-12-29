@@ -83,7 +83,12 @@
 
     const nowUtc = new Date();
     const nowLocal = new Date(nowUtc.getTime() + offset * 36e5);
-    const secNow = nowLocal.getUTCHours() * 3600 + nowLocal.getUTCMinutes() * 60 + nowLocal.getUTCSeconds();
+    const secNow = (
+      nowLocal.getUTCHours() * 3600 +
+      nowLocal.getUTCMinutes() * 60 +
+      nowLocal.getUTCSeconds() +
+      nowLocal.getUTCMilliseconds() / 1000
+    );
     const toSec = t => Number(t.slice(0, 2)) * 3600 + Number(t.slice(3)) * 60;
 
     const [ty, tm, td] = todayStr.split('-').map(Number);
@@ -91,7 +96,9 @@
     let nextPrayer = null;
     if (isToday) {
       nextPrayer = WAJIB.find(w => toSec(today[w]) > secNow) || null;
-      let rem = nextPrayer ? toSec(today[nextPrayer]) - secNow : 86400 - secNow;
+      let rem = nextPrayer
+        ? Math.ceil(toSec(today[nextPrayer]) - secNow)
+        : Math.ceil(86400 - secNow);
       let nextTime = nextPrayer && today[nextPrayer];
       if (!nextPrayer) {
         const nextDay = new Date(Date.UTC(ty, tm - 1, td + 1));

@@ -32,6 +32,10 @@
       if (!Number.isFinite(minutes)) return '—';
       return `${Math.floor(minutes / 60)} jam ${minutes % 60} menit`;
     },
+    countdownSeconds(remainingMillis) {
+      if (!Number.isFinite(remainingMillis)) return 0;
+      return Math.max(0, Math.ceil(remainingMillis / 1000));
+    },
     degrees(value) {
       if (!Number.isFinite(value)) return '—';
       return `${value < 0 ? '−' : ''}${Math.abs(value).toFixed(1)}°`;

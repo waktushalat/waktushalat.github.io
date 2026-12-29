@@ -73,23 +73,31 @@ object StickyNotificationHelper {
         val isAfterIsya = rawNext.name == "Subuh" && rawNext.targetMillis > now.timeInMillis &&
             Calendar.getInstance(zone).apply { timeInMillis = rawNext.targetMillis }
                 .get(Calendar.DAY_OF_YEAR) != now.get(Calendar.DAY_OF_YEAR)
-        val next = if (isAfterIsya) {
+        val displaySchedule = if (isAfterIsya) {
             val tomorrow = Calendar.getInstance(zone).apply {
                 timeInMillis = now.timeInMillis
                 add(Calendar.DAY_OF_YEAR, 1)
             }
-            val tomorrowSchedule = PrayerTimes.calculate(
+            PrayerTimes.calculate(
                 tomorrow.get(Calendar.YEAR),
                 tomorrow.get(Calendar.MONTH) + 1,
                 tomorrow.get(Calendar.DAY_OF_MONTH),
                 city
             )
-            val parts = tomorrowSchedule.subuh.split(":")
+        } else {
+            schedule
+        }
+        val next = if (isAfterIsya) {
+            val tomorrow = Calendar.getInstance(zone).apply {
+                timeInMillis = now.timeInMillis
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+            val parts = displaySchedule.subuh.split(":")
             tomorrow.set(Calendar.HOUR_OF_DAY, parts[0].toInt())
             tomorrow.set(Calendar.MINUTE, parts[1].toInt())
             tomorrow.set(Calendar.SECOND, 0)
             tomorrow.set(Calendar.MILLISECOND, 0)
-            WidgetUpdater.NextPrayer("Subuh", tomorrowSchedule.subuh, tomorrow.timeInMillis)
+            WidgetUpdater.NextPrayer("Subuh", displaySchedule.subuh, tomorrow.timeInMillis)
         } else {
             rawNext
         }
@@ -108,6 +116,7 @@ object StickyNotificationHelper {
             null
         }
         val remainingMillis = (next.targetMillis - now.timeInMillis).coerceAtLeast(0L)
+        val countdownSeconds = countdownSeconds(remainingMillis)
         val (progress, intervalMillis) = calculateProgress(prayers, next, now, prevIsyaOverride)
 
         val dark = (context.resources.configuration.uiMode and
@@ -116,7 +125,7 @@ object StickyNotificationHelper {
         val secondaryText = Color.parseColor(if (dark) "#94A3B8" else "#64748B")
         val accentText = Color.parseColor(if (dark) "#34D399" else "#059669")
         val nextPillBg = if (dark) R.drawable.widget_next_pill_dark else R.drawable.widget_next_pill_light
-        val baseElapsed = SystemClock.elapsedRealtime() + remainingMillis
+        val baseElapsed = SystemClock.elapsedRealtime() + countdownSeconds * 1000L
 
         val compactViews = RemoteViews(context.packageName, R.layout.notification_sticky_compact).apply {
             setTextViewText(R.id.notif_title, "${next.name} · ${next.time}")
@@ -139,11 +148,11 @@ object StickyNotificationHelper {
             setChronometerCountDown(R.id.notif_countdown, true)
             setProgressBar(R.id.notif_progress, 100, progress, false)
 
-            setTextViewText(R.id.notif_subuh_time, schedule.subuh)
-            setTextViewText(R.id.notif_dzuhur_time, schedule.dzuhur)
-            setTextViewText(R.id.notif_ashar_time, schedule.ashar)
-            setTextViewText(R.id.notif_maghrib_time, schedule.maghrib)
-            setTextViewText(R.id.notif_isya_time, schedule.isya)
+            setTextViewText(R.id.notif_subuh_time, displaySchedule.subuh)
+            setTextViewText(R.id.notif_dzuhur_time, displaySchedule.dzuhur)
+            setTextViewText(R.id.notif_ashar_time, displaySchedule.ashar)
+            setTextViewText(R.id.notif_maghrib_time, displaySchedule.maghrib)
+            setTextViewText(R.id.notif_isya_time, displaySchedule.isya)
 
             val cols = listOf(
                 Triple("Subuh", R.id.notif_subuh, Pair(R.id.notif_subuh_label, R.id.notif_subuh_time)),
@@ -241,6 +250,9 @@ object StickyNotificationHelper {
             prayerTriggerMillis to true
         }
     }
+
+    internal fun countdownSeconds(remainingMillis: Long): Long =
+        WidgetUpdater.countdownSeconds(remainingMillis)
 
     fun cancel(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)

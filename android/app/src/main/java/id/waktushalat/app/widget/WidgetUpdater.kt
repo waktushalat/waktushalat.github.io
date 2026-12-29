@@ -19,6 +19,9 @@ object WidgetUpdater {
     const val ACTION_REFRESH_WIDGET = "id.waktushalat.app.ACTION_REFRESH_WIDGET"
     private const val REQUEST_CODE_REFRESH = 21000
 
+    internal fun countdownSeconds(remainingMillis: Long): Long =
+        ((remainingMillis.coerceAtLeast(0L) + 999L) / 1000L)
+
     fun updateAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(ComponentName(context, WidgetProvider::class.java))
@@ -29,21 +32,38 @@ object WidgetUpdater {
         val city = WidgetPrefs.getCity(context)
         val zone = TimeZone.getTimeZone("GMT%+03d:00".format(Locale.US, city.offset))
         val now = Calendar.getInstance(zone)
-        val schedule = PrayerTimes.calculate(
+        val todaySchedule = PrayerTimes.calculate(
             now.get(Calendar.YEAR),
             now.get(Calendar.MONTH) + 1,
             now.get(Calendar.DAY_OF_MONTH),
             city
         )
         val prayers = listOf(
-            "Subuh" to schedule.subuh,
-            "Dzuhur" to schedule.dzuhur,
-            "Ashar" to schedule.ashar,
-            "Maghrib" to schedule.maghrib,
-            "Isya" to schedule.isya
+            "Subuh" to todaySchedule.subuh,
+            "Dzuhur" to todaySchedule.dzuhur,
+            "Ashar" to todaySchedule.ashar,
+            "Maghrib" to todaySchedule.maghrib,
+            "Isya" to todaySchedule.isya
         )
         val next = findNextPrayer(prayers, now)
+        val isTomorrow = Calendar.getInstance(zone).apply { timeInMillis = next.targetMillis }
+            .get(Calendar.DAY_OF_YEAR) != now.get(Calendar.DAY_OF_YEAR)
+        val schedule = if (next.name == "Subuh" && isTomorrow) {
+            val tomorrow = Calendar.getInstance(zone).apply {
+                timeInMillis = now.timeInMillis
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+            PrayerTimes.calculate(
+                tomorrow.get(Calendar.YEAR),
+                tomorrow.get(Calendar.MONTH) + 1,
+                tomorrow.get(Calendar.DAY_OF_MONTH),
+                city
+            )
+        } else {
+            todaySchedule
+        }
         val remainingMillis = next.targetMillis - now.timeInMillis
+        val countdownSeconds = countdownSeconds(remainingMillis)
 
         val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
         val theme = WidgetPrefs.getTheme(context)
@@ -71,7 +91,7 @@ object WidgetUpdater {
         views.setTextViewText(R.id.widget_next, "${next.name} · ${next.time}")
         views.setChronometer(
             R.id.widget_countdown,
-            SystemClock.elapsedRealtime() + remainingMillis,
+            SystemClock.elapsedRealtime() + countdownSeconds * 1000L,
             null,
             true
         )

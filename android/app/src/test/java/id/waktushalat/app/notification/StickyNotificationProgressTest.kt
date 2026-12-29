@@ -8,6 +8,13 @@ import java.util.TimeZone
 
 class StickyNotificationProgressTest {
     @Test
+    fun countdownRoundsPartialSecondsUpWithoutGoingNegative() {
+        assertEquals(30L, StickyNotificationHelper.countdownSeconds(29_001L))
+        assertEquals(29L, StickyNotificationHelper.countdownSeconds(29_000L))
+        assertEquals(0L, StickyNotificationHelper.countdownSeconds(-500L))
+    }
+
+    @Test
     fun refreshesBarBeforePrayerThenSchedulesExactPrayerTrigger() {
         val now = 1_800_000_000_000L
         val prayer = now + 4 * 3600_000L

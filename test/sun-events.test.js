@@ -89,3 +89,9 @@ test('formats horizon directions and Indonesian time zone abbreviations', () => 
   assert.equal(SolarEventsUI.zoneAbbr('Asia/Makassar'), 'WITA');
   assert.equal(SolarEventsUI.zoneAbbr('Asia/Jayapura'), 'WIT');
 });
+
+test('countdown rounds partial seconds consistently and clamps negative values', () => {
+  assert.equal(SolarEventsUI.countdownSeconds(29_001), 30);
+  assert.equal(SolarEventsUI.countdownSeconds(29_000), 29);
+  assert.equal(SolarEventsUI.countdownSeconds(-500), 0);
+});

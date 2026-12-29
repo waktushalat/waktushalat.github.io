@@ -19,13 +19,17 @@
     const year = now.getUTCFullYear();
     const month = now.getUTCMonth() + 1;
     const day = now.getUTCDate();
-    const todaySeconds = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
+    const todaySeconds =
+      now.getUTCHours() * 3600 +
+      now.getUTCMinutes() * 60 +
+      now.getUTCSeconds() +
+      now.getUTCMilliseconds() / 1000;
     const schedule = hitung(year, month, day, lat, lon, offset);
     const next = wajib.find(name => seconds(schedule[name]) > todaySeconds);
     const nextSeconds = next
       ? seconds(schedule[next])
       : 86400 - todaySeconds + seconds(hitung(year, month, day + 1, lat, lon, offset).Subuh);
-    const remaining = next ? nextSeconds - todaySeconds : nextSeconds;
+    const remaining = Math.max(0, Math.ceil(next ? nextSeconds - todaySeconds : nextSeconds));
 
     $('countdown').textContent = [remaining / 3600, remaining / 60 % 60, remaining % 60]
       .map(value => String(Math.floor(value)).padStart(2, '0'))
