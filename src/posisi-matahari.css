@@ -57,6 +57,7 @@
   background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 45%, transparent)
 }
 .prayer-item.is-next span,.prayer-item.is-next b{color:var(--primary-text)}
+.prayer-note{margin:10px 0 0;font-size:11px;line-height:1.45;color:var(--text-3)}
 
 /* Main Sky Card (gerhana.id style) */
 .sun-day .sun-card{

@@ -610,6 +610,7 @@
   }
 
   function renderUpcomingEvents() {
+    if (isNative) return;
     const host = $('solar-special-days');
     if (!host || !location) return;
     host.innerHTML = '<li class="solar-special-loading">Menghitung fenomena berikutnya…</li>';
@@ -652,6 +653,12 @@
   }
 
   function renderLocation() {
+    const titleEl = $('solar-page-title');
+    const heading = locationLabel === 'Lokasi perangkat'
+      ? 'Jadwal Sholat & Posisi Matahari'
+      : `Jadwal Sholat di ${locationLabel} & Posisi Matahari`;
+    if (titleEl) titleEl.textContent = heading;
+    document.title = `${heading} — Waktu Sholat`;
     $('solar-location-name').textContent = `Dari ${locationLabel}`;
     $('solar-coordinates').textContent = `${location.latitude.toFixed(4)}°, ${location.longitude.toFixed(4)}° · ${zone()}`;
     $('solar-location-note-copy').textContent = locationDescription;
@@ -858,6 +865,8 @@
   if (isNative) {
     const homeLink = $('solar-home-link');
     if (homeLink) homeLink.hidden = true;
+    const specialSection = $('solar-special-section');
+    if (specialSection) specialSection.hidden = true;
   }
   buildStaticDomeStructure();
   populateCities();

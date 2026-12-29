@@ -21,7 +21,7 @@ test('loads the local astronomy bundle before the solar modules', () => {
 test('provides the interactive dome, date, timeline, GPS and event panels', () => {
   for (const id of [
     'solar-dome', 'sun-marker', 'sun-path', 'solar-date', 'solar-time',
-    'solar-gps', 'solar-gps-bottom', 'solar-qibla-jump', 'solar-special-days'
+    'solar-gps', 'solar-gps-bottom', 'solar-qibla-jump', 'solar-special-days', 'solar-prayer-card'
   ]) {
     assert.match(html, new RegExp(`id="${id}"`), `missing ${id}`);
   }
