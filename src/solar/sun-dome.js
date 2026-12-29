@@ -318,6 +318,7 @@
     live = enabled;
     liveButton.textContent = live ? '● Waktu sekarang' : 'Gunakan waktu sekarang';
     liveButton.classList.toggle('is-live', live);
+    liveButton.setAttribute('aria-pressed', String(live));
     if (ticker) clearInterval(ticker);
     ticker = null;
     if (live) {
