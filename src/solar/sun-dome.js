@@ -637,7 +637,7 @@
     const rect = dome.getBoundingClientRect();
     return {
       x: (event.clientX - rect.left) * 340 / rect.width,
-      y: (event.clientY - rect.top) * 311 / rect.height
+      y: (event.clientY - rect.top) * 350 / rect.height
     };
   }
 

@@ -84,7 +84,7 @@
 
 .sun-day .sky-dome svg{
   width:100%;max-width:440px;height:auto;display:block;
-  cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;overflow:visible
+  cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none
 }
 .sun-day .sky-dome svg.is-rotating,.sun-day .sky-dome svg:active{cursor:grabbing}
 .sun-day .sky-dome .under{fill:var(--under);fill-opacity:.9}
