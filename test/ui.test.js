@@ -14,4 +14,6 @@ test('halaman utama memiliki fallback hero dan gaya bersama', () => {
   assert.doesNotMatch(html, /id="pengaturan"/);
   assert.match(css, /--hero:linear-gradient/);
   assert.match(css, /\.countdown-panel:before/);
+  assert.match(html, /Unduh Android · APK/);
+  assert.match(html, /actions\/workflows\/build-android\.yml/);
 });
