@@ -21,7 +21,7 @@ test('loads the local astronomy bundle before the solar modules', () => {
 test('provides the interactive dome, date, timeline, GPS and event panels', () => {
   for (const id of [
     'solar-dome', 'sun-marker', 'sun-path', 'solar-date', 'solar-time',
-    'solar-gps', 'solar-gps-bottom', 'solar-qibla-jump', 'solar-special-days', 'solar-prayer-card'
+    'solar-gps', 'solar-qibla-jump', 'solar-special-days', 'solar-prayer-card'
   ]) {
     assert.match(html, new RegExp(`id="${id}"`), `missing ${id}`);
   }
@@ -29,6 +29,20 @@ test('provides the interactive dome, date, timeline, GPS and event panels', () =
   assert.match(controller, /addEventListener\('pointerdown'/);
   assert.match(controller, /addEventListener\('pointermove'/);
   assert.match(controller, /ArrowRight/);
+});
+
+test('shares exact saved GPS coordinates between hisab and astronomy', () => {
+  assert.match(controller, /gpsLocation/);
+  assert.match(controller, /Lokasi GPS perangkat/);
+  assert.match(controller, /saveGpsLocation/);
+  assert.match(controller, /loadGpsLocation/);
+  assert.doesNotMatch(controller, /citySelect\.value = ''/);
+});
+
+test('has only the top GPS control', () => {
+  assert.match(html, /id="solar-gps"/);
+  assert.doesNotMatch(html, /id="solar-gps-bottom"/);
+  assert.doesNotMatch(controller, /solar-gps-bottom/);
 });
 
 test('includes canonical and social metadata on the unified home page', () => {

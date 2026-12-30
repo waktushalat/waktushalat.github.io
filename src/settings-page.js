@@ -6,6 +6,7 @@
   const stickyToggle = $('notif-sticky');
   const native = !!window.Capacitor?.isNativePlatform?.();
   const prayerNames = ['Imsak', 'Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+  const GPS_STORAGE_KEY = 'gpsLocation';
   let widgetPlugin;
 
   for (const city of Object.keys(KOTA)) select.add(new Option(city));
@@ -57,6 +58,17 @@
   }
 
   function currentCity() {
+    try {
+      const gps = JSON.parse(localStorage.getItem(GPS_STORAGE_KEY) || 'null');
+      if (gps && Number.isFinite(gps.latitude) && Number.isFinite(gps.longitude)) {
+        return {
+          name: 'Lokasi perangkat',
+          lat: gps.latitude,
+          lon: gps.longitude,
+          offset: Math.round(-new Date().getTimezoneOffset() / 60)
+        };
+      }
+    } catch {}
     const [lat, lon, , offset] = KOTA[select.value];
     return { name: select.value, lat, lon, offset };
   }
@@ -86,6 +98,7 @@
     cityName = select.value;
     try {
       localStorage.kota = cityName;
+      localStorage.removeItem(GPS_STORAGE_KEY);
     } catch {}
     syncWidget();
     if (native && stickyToggle?.checked) {
@@ -106,18 +119,16 @@
     }
     status.textContent = 'Mencari lokasi...';
     navigator.geolocation.getCurrentPosition(position => {
-      const closest = Object.keys(KOTA).reduce((best, city) => {
-        const [lat, lon] = KOTA[city];
-        const [bestLat, bestLon] = KOTA[best];
-        const distance = (position.coords.latitude - lat) ** 2 +
-          (position.coords.longitude - lon) ** 2;
-        const bestDistance = (position.coords.latitude - bestLat) ** 2 +
-          (position.coords.longitude - bestLon) ** 2;
-        return distance < bestDistance ? city : best;
-      }, Object.keys(KOTA)[0]);
-      select.value = closest;
-      setCity();
-      status.textContent = `Kota terdekat: ${closest}`;
+      const gps = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        elevation: Number.isFinite(position.coords.altitude) ? position.coords.altitude : 0,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'
+      };
+      try {
+        localStorage.setItem(GPS_STORAGE_KEY, JSON.stringify(gps));
+      } catch {}
+      status.textContent = `GPS aktif: ${gps.latitude.toFixed(4)}, ${gps.longitude.toFixed(4)}`;
     }, () => {
       status.textContent = 'Lokasi tidak dapat diakses. Pilih kota secara manual.';
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });

@@ -16,4 +16,6 @@ test('halaman pengaturan terpisah memuat kontrol kota dan notifikasi', () => {
   assert.match(html, /src="settings-page\.js"/);
   assert.match(script, /window\.KOTA/);
   assert.match(script, /waktuSholatNotifications\.activate/);
+  assert.match(script, /gpsLocation/);
+  assert.doesNotMatch(script, /Kota terdekat/);
 });

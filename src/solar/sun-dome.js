@@ -50,6 +50,25 @@
   let widgetPlugin = null;
   const isNative = !!window.Capacitor?.isNativePlatform?.();
   const WAJIB = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+  const GPS_STORAGE_KEY = 'gpsLocation';
+
+  function saveGpsLocation(coords) {
+    try {
+      localStorage.setItem(GPS_STORAGE_KEY, JSON.stringify(coords));
+    } catch (_) {}
+  }
+
+  function loadGpsLocation() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(GPS_STORAGE_KEY) || 'null');
+      if (saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude)) return saved;
+    } catch (_) {}
+    return null;
+  }
+
+  function clearGpsLocation() {
+    try { localStorage.removeItem(GPS_STORAGE_KEY); } catch (_) {}
+  }
 
   function tzOffsetHours() {
     if (CITIES[locationLabel] && Number.isFinite(CITIES[locationLabel][3])) return CITIES[locationLabel][3];
@@ -206,6 +225,32 @@
       option.textContent = name;
       citySelect.append(option);
     }
+    const gpsOption = document.createElement('option');
+    gpsOption.value = '__gps__';
+    gpsOption.textContent = 'Lokasi GPS perangkat';
+    citySelect.append(gpsOption);
+
+    const savedGps = loadGpsLocation();
+    if (savedGps) {
+      location = {
+        latitude: savedGps.latitude,
+        longitude: savedGps.longitude,
+        elevation: Number.isFinite(savedGps.elevation) ? savedGps.elevation : 0,
+        timeZone: savedGps.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'
+      };
+      locationLabel = 'Lokasi perangkat';
+      locationDescription = 'Menggunakan koordinat GPS perangkat yang tersimpan; zona waktu mengikuti pengaturan perangkat.';
+      citySelect.value = '__gps__';
+      if (dateInput.value) setClockToNow();
+      cachedDayKey = '';
+      refreshDay();
+      renderLocation();
+      renderUpcomingEvents();
+      renderPrayerSchedule();
+      syncAndroidState();
+      return;
+    }
+
     let saved = 'Jakarta';
     try {
       const value = localStorage.getItem('kota');
@@ -217,6 +262,28 @@
   }
 
   function chooseCity(name, resetClock) {
+    if (name === '__gps__') {
+      const savedGps = loadGpsLocation();
+      if (!savedGps) return;
+      location = {
+        latitude: savedGps.latitude,
+        longitude: savedGps.longitude,
+        elevation: Number.isFinite(savedGps.elevation) ? savedGps.elevation : 0,
+        timeZone: savedGps.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'
+      };
+      locationLabel = 'Lokasi perangkat';
+      locationDescription = 'Menggunakan koordinat GPS perangkat yang tersimpan; zona waktu mengikuti pengaturan perangkat.';
+      citySelect.value = '__gps__';
+      if (resetClock) setClockToNow();
+      cachedDayKey = '';
+      refreshDay();
+      renderLocation();
+      renderUpcomingEvents();
+      renderPrayerSchedule();
+      syncAndroidState();
+      return;
+    }
+    clearGpsLocation();
     const data = CITIES[name];
     if (!data) return;
     location = { latitude: data[0], longitude: data[1], timeZone: data[2] || 'Asia/Jakarta', elevation: 0 };
@@ -701,9 +768,10 @@
         elevation: Number.isFinite(coords.altitude) ? coords.altitude : 0,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'
       };
+      saveGpsLocation(location);
       locationLabel = 'Lokasi perangkat';
       locationDescription = 'Menggunakan koordinat GPS perangkat; zona waktu mengikuti pengaturan perangkat.';
-      citySelect.value = '';
+      citySelect.value = '__gps__';
       setClockToNow();
       cachedDayKey = '';
       refreshDay();
@@ -855,7 +923,6 @@
   });
   liveButton.addEventListener('click', () => setLiveMode(true));
   $('solar-gps').addEventListener('click', () => { setLiveMode(false); useGpsLocation(); });
-  $('solar-gps-bottom').addEventListener('click', () => { setLiveMode(false); useGpsLocation(); });
   $('solar-prev-day').addEventListener('click', () => shiftDate(-1));
   $('solar-next-day').addEventListener('click', () => shiftDate(1));
   $('solar-north-reset').addEventListener('click', () => {
