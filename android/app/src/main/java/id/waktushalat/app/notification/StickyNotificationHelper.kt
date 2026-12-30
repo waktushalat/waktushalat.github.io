@@ -291,7 +291,8 @@ object StickyNotificationHelper {
         } else if (exact) {
             alarmManager.setExactAndAllowWhileIdle(type, triggerMillis, pending)
         } else {
-            alarmManager.set(type, triggerMillis, pending)
+            // set() boleh ditunda lama oleh Android; setExact + RTC tepat waktu tanpa membangunkan HP
+            alarmManager.setExact(type, triggerMillis, pending)
         }
     }
 }
