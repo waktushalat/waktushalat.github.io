@@ -18,6 +18,23 @@ test('loads the local astronomy bundle before the solar modules', () => {
   assert.doesNotMatch(html, /<script[^>]+src="https?:/i);
 });
 
+test('menampilkan judul sholat utama dan posisi Matahari di kartu Matahari', () => {
+  assert.match(html, /id="solar-page-title-main">Jadwal Sholat di Jakarta<\/span>/);
+  assert.match(html, /class="solar-section-title">Posisi Matahari<\/h2>/);
+  assert.match(controller, /Jadwal Sholat di \$\{locationLabel\}/);
+  assert.doesNotMatch(html, /id="solar-page-title-sub"/);
+});
+
+test('menampilkan titik pengamatan dinamis setelah ganti kota atau memakai GPS', () => {
+  assert.match(html, /id="solar-location-name">Titik pengamatan: Jakarta<\/h2>/);
+  assert.match(html, /id="solar-coordinates"/);
+  assert.match(html, /id="solar-location-note-copy"/);
+  assert.match(controller, /Titik pengamatan: \$\{locationLabel\}/);
+  assert.match(controller, /Koordinat pusat \$\{name\} digunakan sebagai titik pengamatan/);
+  assert.match(html, /106\.8271° · WIB/);
+  assert.match(controller, /SolarEventsUI\.zoneAbbr\(zone\(\)\)/);
+});
+
 test('provides the interactive dome, date, timeline, GPS and event panels', () => {
   for (const id of [
     'solar-dome', 'sun-marker', 'sun-path', 'solar-date', 'solar-time',

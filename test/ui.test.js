@@ -5,6 +5,7 @@ const fs = require('node:fs');
 test('halaman utama memiliki fallback hero dan gaya bersama', () => {
   const html = fs.readFileSync('src/index.html', 'utf8');
   const css = fs.readFileSync('src/style.css', 'utf8');
+  const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
 
   assert.match(html, /<h2 id="judul">Menuju waktu sholat berikutnya<\/h2>/);
   assert.match(html, /<div id="sisa"[^>]*>--:--:--<\/div>/);
@@ -16,4 +17,9 @@ test('halaman utama memiliki fallback hero dan gaya bersama', () => {
   assert.match(css, /\.countdown-panel:before/);
   assert.match(html, /Unduh Android · APK/);
   assert.match(html, /actions\/workflows\/build-android\.yml/);
+  assert.match(html, /Versi 1\.1/);
+  assert.match(html, /Update 31 Desember 2026/);
+  assert.doesNotMatch(html, /<details class="android-update-details"/);
+  assert.match(gradle, /versionCode 2/);
+  assert.match(gradle, /versionName "1\.1"/);
 });

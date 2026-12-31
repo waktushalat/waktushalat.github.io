@@ -35,7 +35,7 @@
 
   let location = null;
   let locationLabel = 'Jakarta';
-  let locationDescription = 'Koordinat pusat kota digunakan sebagai titik pengamatan.';
+  let locationDescription = 'Koordinat pusat Jakarta digunakan sebagai titik pengamatan.';
   let live = true;
   let ticker = null;
   let cachedDayKey = '';
@@ -288,7 +288,7 @@
     if (!data) return;
     location = { latitude: data[0], longitude: data[1], timeZone: data[2] || 'Asia/Jakarta', elevation: 0 };
     locationLabel = name;
-    locationDescription = 'Koordinat pusat kota digunakan sebagai titik pengamatan.';
+    locationDescription = `Koordinat pusat ${name} digunakan sebagai titik pengamatan.`;
     citySelect.value = name;
     try { localStorage.setItem('kota', name); } catch (_) { /* Ignore storage errors. */ }
     if (resetClock) setClockToNow();
@@ -743,14 +743,19 @@
   }
 
   function renderLocation() {
-    const titleEl = $('solar-page-title');
-    const heading = locationLabel === 'Lokasi perangkat'
-      ? 'Jadwal Sholat & Posisi Matahari'
-      : `Jadwal Sholat di ${locationLabel} & Posisi Matahari`;
-    if (titleEl) titleEl.textContent = heading;
+    const titleEl = $('solar-page-title-main');
+    const mainHeading = locationLabel === 'Lokasi perangkat'
+      ? 'Jadwal Sholat dari Lokasi Perangkat'
+      : `Jadwal Sholat di ${locationLabel}`;
+    if (titleEl) titleEl.textContent = mainHeading;
+    const heading = `${mainHeading} — Posisi Matahari`;
     document.title = `${heading} — Waktu Sholat`;
-    $('solar-location-name').textContent = `Dari ${locationLabel}`;
-    $('solar-coordinates').textContent = `${location.latitude.toFixed(4)}°, ${location.longitude.toFixed(4)}° · ${zone()}`;
+    $('solar-location-name').textContent =
+      locationLabel === 'Lokasi perangkat'
+        ? 'Titik pengamatan: Lokasi GPS perangkat'
+        : `Titik pengamatan: ${locationLabel}`;
+    $('solar-coordinates').textContent =
+      `${location.latitude.toFixed(4)}°, ${location.longitude.toFixed(4)}° · ${SolarEventsUI.zoneAbbr(zone())}`;
     $('solar-location-note-copy').textContent = locationDescription;
   }
 
