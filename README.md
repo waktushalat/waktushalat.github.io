@@ -33,6 +33,14 @@ npm run android
 - `npm run android` membuka project Android di Android Studio.
 - APK debug dapat dibuat dengan `android\gradlew.bat -p android assembleDebug`.
 - Hasil APK berada di `android\app\build\outputs\apk\debug\app-debug.apk`.
+- Membuat dan push tag `v*` secara otomatis membangun APK dan membuat GitHub Release beserta file APK.
+
+Contoh rilis:
+
+```powershell
+git tag v1.1
+git push origin v1.1
+```
 
 Local Notifications dijadwalkan oleh plugin native dan menyimpan beberapa hari ke depan. Jangan mengandalkan JavaScript yang berjalan di background untuk alarm.
 
