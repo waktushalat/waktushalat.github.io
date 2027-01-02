@@ -17,11 +17,11 @@ test('halaman utama memiliki fallback hero dan gaya bersama', () => {
   assert.match(css, /\.countdown-panel:before/);
   assert.match(html, /Unduh Android · APK/);
   assert.match(html, /releases\/latest/);
-  assert.match(html, /Versi 1\.1/);
-  assert.match(html, /Update 31 Desember 2026/);
+  assert.match(html, /Versi 1\.2/);
+  assert.match(html, /Update 2 Januari 2027/);
   assert.doesNotMatch(html, /<details class="android-update-details"/);
-  assert.match(gradle, /versionCode 2/);
-  assert.match(gradle, /versionName "1\.1"/);
+  assert.match(gradle, /versionCode 3/);
+  assert.match(gradle, /versionName "1\.2"/);
 });
 
 test('workflow Android membuat GitHub Release untuk tag versi', () => {
